@@ -1,0 +1,24 @@
+# Dependencias Node / Electron
+node_modules/
+desktop/dist/
+desktop/out/
+
+# Secretos y firma de Google Play (NUNCA subir a GitHub)
+android/keystore/
+android/keystore.properties
+*.jks
+*.keystore
+
+# Binarios pesados generados
+LISTO-PLAY-STORE/*.aab
+LISTO-PLAY-STORE/*.apk
+
+# Archivos locales del IDE / OS
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.idea/
+.DS_Store
+Thumbs.db
+*.log

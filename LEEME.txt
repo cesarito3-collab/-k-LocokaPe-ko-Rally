@@ -1,0 +1,82 @@
+k-LocokaPe ko Rally · Probá cómo conduce tu ídolo (EDICIÓN VIRAL 2.0)
+=====================================================================
+
+Esta edición fusiona lo mejor de las versiones creadas con ChatGPT ("Al Límite"),
+Claude Web ("A Fondo") y Claude Android (APK con AdMob), sumando bucle de retención,
+viralidad social y monetización 100 % compatible con las políticas de Google Play Store,
+Apple App Store, portales de juegos web y tiendas de escritorio.
+
+QUÉ INCLUYE ESTA VERSIÓN MAESTRA
+--------------------------------
+1. JUGABILIDAD ADICTIVA Y FÍSICA VISCERAL (EDICIÓN 51 NIVELES + SATÍRICOS PRO):
+   - ¡33 PILOTOS SATÍRICOS PRO Y KARTS EXCLUSIVOS! Incluye 10 nuevos personajes virales
+     (pestaña «Virales ✨») con caricaturas 3D estilizadas 100 % originales, karts temáticos
+     propios y nombres/marcas saneados para cumplimiento total en Play Store, App Store y AdMob.
+   - ¡VOCES PARÓFONAS CON AVISO LEGAL EN PANTALLA! Frases humorísticas originales con guiños
+     sonoros parófonos y subtítulo aclaratorio («Parodia original ficticia · frase parófona
+     humorística (no corresponde a citas reales)») con árbitro de audio de canal único sin
+     superposición.
+   - ¡51 NIVELES MUNDIALES CONTINUOS + ADUANAS FRONTERIZAS! De Ushuaia / Canal Beagle a Siberia
+     pasando por Patagonia, Chile, Argentina, Uruguay, Paraguay (Chaco, Encarnación, Asunción,
+     Villarrica y CDE), Brasil, Andes, Caribe, México, EE.UU., Atlántico y Europa. Al cruzar
+     cada frontera aparece la Aduana Internacional (pagable con fichas ganadas o Pase Diplomático
+     voluntario con publicidad, o guardar y volver al menú).
+   - ¡MOTOQUEIROS Y DESASTRES NATURALES/URBANOS REGIONALES! Atropellar un motoqueiro o caer en
+     un peligro típico de la región (Raudal de Asunción, Cataratas de Iguazú, Grieta Glaciar,
+     Derrumbe de Montaña, Ola de Esclusa, Pozo Petrolero o Bache Abismal) activa el rescate
+     inmediato con monedas/fichas o publicidad recompensada voluntaria.
+   - ¡8 PISTAS DE MÚSICA REGIONAL 100 % PROPIAS Y LIBRES DE DERECHOS! Polca Paraguaya, Cumbia
+     Villera, Samba Brasileña, Ritmo Andino, Caribe/Salsa, Corrido Tumbado, Synthwave EE.UU. y
+     Euro-Beats Europa, sintetizadas desde cero sin samples de terceros.
+   - ¡ALERTAS «¡JAQUE…!» SIN SUPERPOSICIÓN! Copiloto rutero paraguayo claro («¡Jaque, bache!»,
+     «¡Jaque, pingüino!», «¡Jaque, hielo!», «¡Jaque, zorro!», «¡Jaque, raudal!», «¡Jaque,
+     catarata!», «¡Jaque, derrumbe!», «¡Jaque, aduana!», «¡Jaque, moto!», «¡Jaque, vaca!»).
+   - ¡SENSACIÓN FÍSICA TOTAL! Hit-stop en choques, sacudida 3D de cámara, hundimiento elástico en
+     baches, patinada en hielo con chispas polares, inclinación lateral (Dutch tilt), líneas de
+     velocidad, baliza policial azul/roja y motor sintetizado de 5 marchas con sub-bajo.
+   - Derrape arcade con carga azul/naranja, Rebufo a rivales ("¡Rebufo!"), Modo Fiebre ×2 (racha 8×)
+     y derrape táctil de 1 dedo en celulares.
+   - 5 arquetipos de proyectiles y desgaste mecánico realista con Taller en Ruta.
+
+2. METAPROGRESIÓN Y RETENCIÓN DIARIA:
+   - 8 Rangos de Piloto con experiencia (XP) y banco persistente de fichas.
+   - Taller Permanente (Motor, Chasis Anti-Bache, Tanque Nitro e Imán hasta Nivel 5).
+     *Nota de juego limpio*: en duelos competitivos (#VL...) y Caos del Día se desactivan
+     automáticamente las mejoras para que gane pura habilidad.
+   - 3 Misiones Diarias rotativas con recompensas instantáneas + Racha diaria de 60 días.
+
+3. VIRALIDAD SOCIAL LISTA PARA TIKTOK / WHATSAPP / DISCORD:
+   - Avatar Propio en el Kart: subí tu selfie desde el menú (100 % en memoria local) y corré con tu cara.
+   - Fantasma Rival en vivo: indicador de diferencia en segundos (±0.00 s) durante duelos #VL.
+   - Tarjeta Viral 1080×1080 mejorada: captura 3D + tu Rango + frase del piloto + punta km/h + racha + código.
+
+4. MONETIZACIÓN CON PUBLICIDAD DENTRO DEL LÍMITE DE GOOGLE PLAY:
+   - 3 ubicaciones Recompensadas 100 % voluntarias (alto eCPM y cero frustración):
+     a) Grúa Exprés (+2 vidas y auto reparado al chocar o caer en pozo profundo, máx. 1 por tramo).
+     b) Patrocinio de Boxes (+4 lingotes gratis dentro del Taller en Ruta, máx. 1 por tramo).
+     c) Duplicador de Botín ×2 (duplica las fichas ganadas al terminar la carrera).
+   - Intersticiales solo en pausas naturales (nunca en los primeros 2 tramos, máx. 1 cada 3 tramos
+     y mínimo 150 segundos entre anuncios; jamás en mitad de la carrera ni al tocar Reintentar).
+   - Banner adaptativo solo en menús (se oculta automáticamente al conducir para evitar clics accidentales).
+   - Compatible con AdMob (Android/iOS + consentimiento UMP GDPR + ATT), PokiSDK, CrazyGames,
+     GameDistribution, AdSense H5 Games y patrocinio directo en web propia.
+
+ESTRUCTURA DE ARCHIVOS
+----------------------
+- JUEGO.html ...................... Versión portátil en 1 solo archivo (doble clic en PC/Mac/Linux).
+- web/ ............................ Aplicación web/PWA lista para hosting, portales y Capacitor/Electron.
+- web/anuncios-config.js .......... Configuración de IDs de AdMob y límites de frecuencia.
+- web/anuncios.js ................. Adaptador universal de anuncios (AdMob + Portales Web + Simulador).
+- web/progreso-viral.js ........... Rangos, Taller Permanente, Misiones Diarias, Autoguardado y Avatar.
+- capacitor.config.json ........... Configuración móvil para Android (Play Store) e iOS (App Store).
+- desktop/electron-main.cjs ....... Empaquetador nativo para Windows Store (.appx/.exe), macOS (.dmg) y Linux.
+- deploy/PUBLICACION-MULTITIENDA.md Guía paso a paso para publicar y monetizar en cada tienda.
+- kit-google-play/ ................ Ícono 512x512, gráfico de funciones 1024x500 y capturas base.
+
+COMANDOS RÁPIDOS (CON NODE.JS)
+------------------------------
+- Validar integridad y sintaxis:    npm run validate
+- Generar JUEGO.html portátil:      npm run bundle-portable
+- Probar en navegador local:        npm run serve
+- Preparar Android / iOS:           npm install && npm run mobile:init-android
+- Compilar Windows / Mac / Linux:   npm install && npm run desktop:win

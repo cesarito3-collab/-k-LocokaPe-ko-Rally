@@ -1,0 +1,64 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101e34"><meta name="description" content="k-LocokaPe ko Rally: Probá cómo conduce tu ídolo. 33 pilotos satíricos, música regional propia, aduanas fronterizas y 51 niveles mundiales."><title>k-LocokaPe ko Rally · Probá cómo conduce tu ídolo</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="via192.png"><link rel="apple-touch-icon" href="via192.png"><link rel="stylesheet" href="via.css"></head>
+<body><main>
+<header><a class="brand" href="./">k-LocokaPe<span>ko Rally</span></a><div class="top-actions"><button id="touch-toggle" type="button" aria-pressed="false" title="Mostrar u ocultar controles táctiles" hidden>🎮</button><button id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><button id="haptics-toggle" type="button" aria-pressed="true">📳 Vibración: Sí</button><button id="install" type="button">Instalar</button><button id="audio" type="button" aria-label="Sonido" aria-pressed="true">♫</button></div></header>
+<section id="screen" aria-label="k-LocokaPe ko Rally">
+<canvas id="track" aria-label="Circuito de plataformas"></canvas><canvas id="depth" aria-label="Circuito en tres dimensiones" hidden></canvas><canvas id="fx-overlay" aria-hidden="true"></canvas>
+<div id="hud" hidden><div><strong id="hud-stage"></strong><br><span id="meters"></span>
+<div id="condition" hidden>
+  <div class="condition-bar life" id="bar-life" role="progressbar" aria-label="Vida" aria-valuemin="0" aria-valuemax="100"><span>Vida</span></div>
+  <div class="condition-bar oil" id="bar-oil" role="progressbar" aria-label="Aceite" aria-valuemin="0" aria-valuemax="100"><span>Aceite</span></div>
+  <div class="condition-bar axle" id="bar-axle" role="progressbar" aria-label="Tren delantero" aria-valuemin="0" aria-valuemax="100"><span>Tren del.</span></div>
+  <div class="condition-bar tires" id="bar-tires" role="progressbar" aria-label="Cubiertas" aria-valuemin="0" aria-valuemax="100"><span>Cubiertas</span></div>
+</div><span id="mechanical" hidden></span><span id="oil-warning" hidden> · Fuga de aceite</span>
+<div id="drift-hud" hidden><span id="speed-readout"></span><div class="condition-bar" role="progressbar" aria-label="Carga de derrape" aria-valuemin="0" aria-valuemax="100" id="drift-bar"><span id="drift-readout">Derrape</span></div></div>
+<div id="duel-delta" hidden></div></div><progress id="progress" max="1" aria-label="Progreso del tramo"></progress><button id="pause" type="button" aria-label="Pausar">II</button></div>
+<aside id="headline" hidden></aside>
+<aside id="voice-subtitle" aria-live="polite" hidden></aside>
+<button id="pit-access" type="button" hidden>T · Entrar al taller</button>
+<section id="workshop" class="panel" aria-labelledby="workshop-title" hidden>
+  <p class="edition">SERVICIO DE RUTA Y RESCATE</p>
+  <h2 id="workshop-title">Taller de ruta</h2>
+  <p id="workshop-note"></p><p id="workshop-wallet"></p><p id="workshop-condition"></p>
+  <div id="workshop-stocks"></div><output id="workshop-message" aria-live="polite"></output>
+  <div class="actions"><button id="workshop-exit" type="button">Volver a la pista</button></div>
+</section>
+<section id="customs" class="panel" aria-labelledby="customs-title" hidden>
+  <p class="edition" id="customs-route">CONTROL FRONTERIZO</p>
+  <h2 id="customs-title">Aduana de Frontera</h2>
+  <p id="customs-note"></p>
+  <p id="customs-wallet"></p>
+  <div class="actions">
+    <button class="primary" id="customs-pay" type="button">🪙 Pagar arancel</button>
+    <button class="rewarded-btn" id="customs-ad" type="button">🎬 Ver anuncio · Pase Diplomático Gratis (+1 ♥ y +35 % nafta)</button>
+  </div>
+  <output id="customs-message" aria-live="polite"></output>
+  <div class="actions"><button id="customs-exit" type="button">Guardar progreso y volver al inicio</button></div>
+</section><output id="action-feedback" hidden></output><div id="pause-options" hidden><button id="resume" type="button">Continuar</button><button id="quit" type="button">Volver al inicio</button></div>
+<div id="home" class="panel"><p id="edition" class="edition">EDICIÓN MUNDIAL · 51 NIVELES · 33 PILOTOS</p><h1>k-LocokaPe <em>ko Rally</em></h1><p class="tagline">Probá cómo conduce tu ídolo</p>
+<div id="career-summary" class="career-badge" aria-live="polite"></div>
+<div id="daily-gift-box" hidden></div>
+<button id="continue-expedition" type="button" class="continue-btn" hidden>▶ Continuar Expedición</button>
+<div class="picker-title"><span id="pilot-count">Pilotos</span><div class="picker-actions"><button id="inspect" type="button" hidden>Ver en 3D</button><button id="voice-preview" type="button">▶ Oír piloto</button></div></div><div class="crew-tabs" id="crews" aria-label="Grupos de pilotos"></div><div class="roster" id="roster" aria-label="Elegir personaje"></div><p id="pilot-detail" aria-live="polite"></p>
+<div class="picker-title"><span>Vehículo</span></div><div id="garage" class="roster" aria-label="Elegir vehículo"></div><p id="vehicle-detail"></p><div class="selectors"><label>Salida · Ruta 51 niveles<select id="route-start"></select></label><label>Dificultad<select id="difficulty"><option value="0">Paseo</option><option value="1" selected>Rally</option><option value="2">Caos</option></select></label></div>
+<div class="selectors single-row"><label>Circuito libre / Práctica<select id="level"></select></label></div>
+<div class="actions"><button class="primary" id="start" type="button">Expedición 51 niveles <span>→</span></button><button id="practice" type="button">Practicar</button><button id="daily" type="button">Caos del día</button></div><p id="daily-note" hidden></p>
+<details class="viral-box"><summary>🔧 Taller Permanente &amp; 🎯 Misiones del Día</summary>
+  <p class="viral-sub">Mejorá tus vehículos con fichas de carrera (en duelos #VL y Caos del Día se compite sin ventajas).</p>
+  <div id="garage-upgrades" class="upgrades-grid"></div>
+  <div id="daily-missions" class="missions-list"></div>
+</details>
+<details id="custom-avatar-box"><summary>📸 Poné tu foto en el Kart (Avatar local)</summary>
+  <p class="viral-sub">Tu imagen queda 100 % en la memoria de tu equipo y aparece también en tu Tarjeta Viral.</p>
+  <div class="avatar-row"><input id="custom-avatar-input" type="file" accept="image/*"><button id="clear-avatar" type="button">Restaurar</button></div>
+  <output id="avatar-status" aria-live="polite"></output>
+</details>
+<aside class="sponsor" hidden><div><small>PUBLICIDAD</small><strong class="sponsor-name"></strong><p class="sponsor-note" hidden></p></div><a href="#" target="_blank" rel="noopener noreferrer sponsored"></a></aside><output id="invite" role="status"></output><details><summary>🏁 Entrar con un código de duelo</summary><form id="duel"><input id="duel-input" placeholder="Pegá un enlace o código VL4..." aria-label="Enlace o código de duelo" maxlength="600" required><button type="submit">Cargar</button></form></details><details id="personal-music"><summary>🎵 Usar canciones propias</summary><p>Elegí archivos de audio locales para esta sesión.</p><label>Pista de Tribuna propia<input type="file" data-track="mundial" accept="audio/*"></label><label>Pista Caribeña propia<input type="file" data-track="fotos" accept="audio/*"></label><label>Pista Nocturna propia<input type="file" data-track="nyc" accept="audio/*"></label><output id="music-status" aria-live="polite"></output></details></div>
+<section id="showcase" aria-label="Galería 3D" hidden><header><div><h2 id="inspection-name"></h2><p id="inspection-detail"></p></div><button id="inspect-back" type="button">Volver al garage</button></header><div class="inspect-controls"><button id="inspect-face" type="button" aria-pressed="true">Rostro</button><button id="inspect-ride" type="button" aria-pressed="false">Vehículo</button><label>Girar modelo <input id="inspect-angle" type="range" min="-180" max="180" value="-14"></label></div></section>
+<div id="result" class="panel" hidden><p class="edition" id="result-mode"></p><h2 id="result-title"></h2><blockquote id="result-quote" class="pilot-quote" hidden></blockquote><p id="result-info"></p><p id="result-best"></p><p id="result-loot" class="loot-line" hidden></p>
+<div class="actions"><button class="rewarded-btn" id="revive" type="button" hidden>🎬 Ver anuncio · Grúa Exprés (+2 ♥ y auto listo)</button><button class="rewarded-btn" id="double-loot" type="button" hidden>🎬 Ver anuncio · Duplicar botín</button></div>
+<div class="actions"><button class="primary" id="retry" type="button">Reintentar</button><button id="next" type="button" hidden>Siguiente tramo →</button></div><div class="actions"><button id="share-wa" type="button" class="wa-btn" hidden>💬 Retar por WhatsApp</button><button id="share" type="button" hidden>Compartir enlace</button><button id="card" type="button" hidden>🖼️ Tarjeta 1:1</button><button id="story-card" type="button" hidden>📱 Historia 9:16</button><button id="menu" type="button">Inicio</button></div><output id="share-status" role="status"></output><aside class="sponsor" hidden><div><small>PUBLICIDAD</small><strong class="sponsor-name"></strong><p class="sponsor-note" hidden></p></div><a href="#" target="_blank" rel="noopener noreferrer sponsored"></a></aside><input id="share-code" readonly aria-label="Código del desafío" hidden></div>
+</section>
+<div id="controls" hidden><div id="steering" hidden><button id="left" type="button" aria-label="Carril izquierdo">◀</button><button id="right" type="button" aria-label="Carril derecho">▶</button></div><div id="action-pad"><button id="jump" type="button">↑ Saltar</button><button id="slide" type="button" hidden>↓ Derrape</button><button id="dash" type="button">X Turbo</button><button id="fire" type="button" hidden>C Lanzar</button></div></div>
+<footer><span id="control-help">← → Carril · ↑ / Espacio Salto · ↓ + ← / → Derrape · X / Shift Turbo · C / Z Lanzar · T Taller · P Pausa · 🎮 Gamepad</span><span class="footer-links"><a href="creditos.html">Créditos</a> · <a href="privacidad.html">Privacidad</a> · <a id="legacy" href="rally.html">Modo Clásico 2D →</a></span></footer>
+<dialog id="install-help"><h2>Instalar k-LocokaPe ko Rally</h2><p>Probá cómo conduce tu ídolo sin abrir el navegador. En iPhone o iPad, usá Safari → Compartir → Agregar a pantalla de inicio. En Android o escritorio, elegí Instalar aplicación en el menú del navegador.</p><form method="dialog"><button>Cerrar</button></form></dialog>
+</main><script src="world-tour.js"></script><script src="faces.js"></script><script src="dichos.js"></script><script src="garage.js"></script><script src="vendor/three.min.js"></script><script src="pilot-profiles.js"></script><script src="likeness-data.js"></script><script src="face-likeness.js"></script><script src="pilot-model.js"></script><script src="signature-karts.js"></script><script src="living-obstacles.js"></script><script src="anuncios-config.js"></script><script src="anuncios.js"></script><script src="progreso-viral.js"></script><script src="race-service.js"></script><script src="rail.js"></script><script src="driving-audio.js"></script><script src="race-music.js"></script><script src="patrocinio.js"></script><script src="race-challenge.js"></script><script src="via.js"></script></body></html>

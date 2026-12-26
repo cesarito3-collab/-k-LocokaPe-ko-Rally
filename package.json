@@ -1,0 +1,60 @@
+{
+  "name": "k-locokape-ko-rally",
+  "version": "2.0.0",
+  "description": "k-LocokaPe ko Rally · Probá cómo conduce tu ídolo (Android, iOS, Portales Web, Windows, macOS y Linux)",
+  "private": true,
+  "main": "desktop/electron-main.cjs",
+  "scripts": {
+    "validate": "node tools/validar-web.cjs web",
+    "bundle-portable": "node tools/empacar-juego.cjs",
+    "serve": "node tools/servir-local.cjs",
+    "mobile:init-android": "npx cap add android && npx cap sync android",
+    "mobile:init-ios": "npx cap add ios && npx cap sync ios",
+    "mobile:sync": "npx cap sync",
+    "mobile:open-android": "npx cap open android",
+    "mobile:open-ios": "npx cap open ios",
+    "desktop:start": "npx electron .",
+    "desktop:win": "npx electron-builder --win nsis appx",
+    "desktop:mac": "npx electron-builder --mac dmg zip",
+    "desktop:linux": "npx electron-builder --linux AppImage deb"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^6.0.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.klocokape.korally",
+    "productName": "k-LocokaPe ko Rally",
+    "files": [
+      "desktop/**/*",
+      "web/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "web/via512.png",
+      "target": ["nsis", "appx"]
+    },
+    "appx": {
+      "applicationId": "KLocokaPeKoRally",
+      "displayName": "k-LocokaPe ko Rally",
+      "languages": ["es-ES", "es-419"]
+    },
+    "mac": {
+      "icon": "web/via512.png",
+      "category": "public.app-category.racing-games",
+      "target": ["dmg", "zip"]
+    },
+    "linux": {
+      "icon": "web/via512.png",
+      "category": "Game",
+      "target": ["AppImage", "deb"]
+    }
+  }
+}

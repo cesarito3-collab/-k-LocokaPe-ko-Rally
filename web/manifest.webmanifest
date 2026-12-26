@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "k-LocokaPe ko Rally",
+  "short_name": "k-LocokaPe",
+  "description": "Probá cómo conduce tu ídolo · 33 pilotos satíricos, música regional propia, aduanas fronterizas y 51 niveles mundiales.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "categories": ["games", "racing", "action"],
+  "background_color": "#081322",
+  "theme_color": "#101e34",
+  "lang": "es",
+  "icons": [
+    {"src":"via192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"via512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

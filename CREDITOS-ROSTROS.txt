@@ -1,0 +1,38 @@
+Texturas de referencia y sus licencias. Las restantes provienen de retratos digitales generados para esta edición.
+
+Referencias fotográficas para modelado. Se recortaron y redimensionaron los archivos indicados.
+
+09 · Bizarrap · «2023-11-16 Gala de los Latin Grammy, 04 (cropped) (2).jpg» · Junta de Andalucía · CC BY-SA 2.0.
+https://commons.wikimedia.org/wiki/File:2023-11-16_Gala_de_los_Latin_Grammy,_04_(cropped)_(2).jpg
+https://creativecommons.org/licenses/by-sa/2.0/
+
+10 · Vinícius Júnior · «Vinícius Júnior Brazil V Morocco 13 June 2026-207 (cropped).jpg» · Bryan Berlin / WikiPortraits · CC BY-SA 4.0.
+https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+11 · Taylor Swift · «Taylor Swift 2019 by Glenn Francis (cropped).jpg» · © Glenn Francis, www.PacificProDigital.com · CC BY-SA 4.0.
+https://commons.wikimedia.org/wiki/File:Taylor_Swift_2019_by_Glenn_Francis_(cropped).jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+12 · Elon Musk · «Elon Musk, 2018 (cropped).jpg» · Debbie Rowe (fotógrafa), Duncan Hull (autor indicado en Commons); atribución requerida a The Royal Society · CC BY-SA 3.0.
+https://commons.wikimedia.org/wiki/File:Elon_Musk,_2018_(cropped).jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+17 · Bigote Manivela
+Fuente: «Nicolás Maduro Portrait (3x4 cropped).jpg», fotografía de Ricardo Stuckert/PR, publicada por Palácio do Planalto.
+https://commons.wikimedia.org/wiki/File:Nicol%C3%A1s_Maduro_Portrait_(3x4_cropped).jpg
+Licencia: Creative Commons Atribución 2.0 Genérica.
+https://creativecommons.org/licenses/by/2.0/
+Adaptaciones: recorte de rostro, ajuste de tamaño, proyección facial y textura 3D.
+
+18 · Don Jopo Pato
+Fuente: «Donald Trump official portrait, 2025 (headshot).jpg», fotografía de Daniel Torok.
+https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait,_2025_(headshot).jpg
+Licencia: dominio público por cesión del autor.
+Adaptaciones: recorte de rostro, ajuste de tamaño, proyección facial y textura 3D.
+
+19 · Caparazón Exprés
+Fuente: «Kylian Mbappe France v Senegal 16 June 2026-391 (cropped).jpg», Bryan Berlin / WikiPortraits.
+https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg
+Licencia de la fotografía y su textura adaptada: Creative Commons Atribución-CompartirIgual 4.0 Internacional.
+https://creativecommons.org/licenses/by-sa/4.0/
+Adaptaciones: recorte de rostro, ajuste de tamaño, proyección facial y textura 3D.

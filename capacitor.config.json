@@ -1,0 +1,14 @@
+{
+  "appId": "com.klocokape.korally",
+  "appName": "k-LocokaPe ko Rally",
+  "webDir": "web",
+  "backgroundColor": "#081322",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
