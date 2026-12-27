@@ -3401,172 +3401,1845 @@ function buildSignatureKart(parent,pilot,{T,ell,box,round,pipe,sign,batchGroup})
 </script><script>
 'use strict';
 
-// Fauna animada y agentes viales ("zorros", caminera, controles) para los 51 niveles.
-function livingObstacle(b,kind,{T,ell,box,round,pipe,sign}) {
-  const tag=kind===0 ? b.lowActor : kind===2 ? b.tallActor : null;
-  if(!tag)return null;
-  const g=new T.Group(), joint=(name,x,y,z)=>{
-    const bone=new T.Group();bone.name=name;bone.position.set(x,y,z);g.add(bone);return bone;
+// Fauna autóctona animada, personajes regionales típicos, objetos locales y público vivo 3D
+// para eliminar la monotonía y dar identidad real a cada ciudad y región.
+
+function buildActorByTag(tag, b, {T, ell, box, round, pipe, sign}) {
+  if (!tag) return null;
+  const g = new T.Group();
+  const joint = (name, x, y, z) => {
+    const bone = new T.Group();
+    bone.name = name;
+    bone.position.set(x, y, z);
+    g.add(bone);
+    return bone;
   };
-  const ivory=0xffeee0, ink=0x24263c;
-  function eyes(head,x,y,z,angle=0){
-    for(const side of [-1,1]){
-      ell(head,side*x,y,z,.087,.104,.054,ivory);
-      ell(head,side*x+angle,y+.003,z+.038,.043,.055,.023,ink);
-      ell(head,side*x+angle-.013,y+.030,z+.051,.013,.016,.011,0xffffff,'light');
+  const ivory = 0xfff3e6, ink = 0x1e2238;
+  function eyes(head, x, y, z, angle = 0, scale = 1) {
+    for (const side of [-1, 1]) {
+      ell(head, side * x, y, z, .088 * scale, .105 * scale, .055 * scale, ivory);
+      ell(head, side * x + angle, y + .004, z + .038 * scale, .045 * scale, .058 * scale, .025 * scale, ink);
+      ell(head, side * x + angle - .013, y + .030 * scale, z + .052 * scale, .015 * scale, .018 * scale, .012 * scale, 0xffffff, 'light');
     }
   }
-  if(['penguin','toucan','macaw'].includes(tag)){
-    const penguin=tag==='penguin', bird=tag==='macaw'?0xc93654:0x202b46;
-    const bodyY=penguin?.38:.42;
-    for(const x of [-.15,.15])ell(g,x,.062,.17,.11,.063,.23,penguin?0xf2a358:0x485e76);
-    ell(g,0,bodyY,0,.33,.40,.29,bird);
-    ell(g,0,bodyY-.025,.136,.254,.314,.18,penguin?ivory:tag==='toucan'?0xffdc86:0xf68b60);
-    for(const side of [-1,1]){
-      const limb=joint(side<0?'limb-left':'limb-right',side*.23,.49,-.01);
-      ell(limb,side*.12,-.125,-.025,.16,.29,.091,penguin?bird:0x3584a1);
-      if(!penguin)ell(limb,side*.20,-.23,-.06,.14,.19,.062,0xffb75c);
-    }
-    const head=joint('actor-head',0,.71,.038);
-    ell(head,0,0,.011,.25,.23,.217,bird);
-    eyes(head,.103,.04,.184);
-    const beak=ell(head,tag==='toucan'?.075:0,-.056,.22,penguin?.089:.15,.084,penguin?.14:.25,0xffae4d);
-    beak.rotation.y=tag==='toucan'?.32:0;
-    if(tag==='macaw')ell(head,0,.193,-.008,.045,.15,.057,0xe95362);
-  }else if(tag==='shark'){
-    ell(g,0,.32,.02,.53,.37,.91,0x728ca3);
-    ell(g,0,.26,.30,.48,.24,.61,0xbacbd1);
-    const fin=new T.Mesh(new T.ConeGeometry(.33,.71,6),new T.MeshStandardMaterial({color:0x52718c}));
-    fin.position.set(0,.75,-.23);fin.rotation.x=-.41;g.add(fin);
-    const tail=joint('actor-head',0,.35,-.69);
-    ell(tail,0,.17,-.28,.14,.38,.24,0x5b7891);
-    for(const side of [-1,1]){
-      ell(g,side*.34,.41,.57,.038,.043,.05,ink);
-      const limb=joint(side<0?'limb-left':'limb-right',side*.34,.30,.01);
-      const wing=ell(limb,side*.19,-.04,0,.30,.07,.24,0x5b7891);wing.rotation.z=side*-.22;
-    }
-    ell(g,0,.28,.85,.27,.083,.061,0x4a3442);
-  }else if(tag==='snake'){
-    for(let i=0;i<9;i++){
-      const jointX=Math.sin(i*.66)*.57;
-      ell(g,jointX,.12,-i*.10,.20-i*.011,.105,.20, i%2?0x6a9f68:0x81aa68);
-    }
-    const head=joint('actor-head',0,.22,.20);
-    ell(head,0,.07,.10,.22,.13,.27,0x668d60);
-    eyes(head,.113,.11,.26);
-    box(head,0,.046,.41,.028,.011,.15,0xec7780);
-  }else if(['seal','llama','coyote','bison','bull','cow'].includes(tag)){
-    const seal=tag==='seal', llama=tag==='llama', hoof=['bull','bison','cow'].includes(tag);
-    const hide=seal?0x827d95:llama?0xcfb097:tag==='coyote'?0xa77557:tag==='cow'?0xede2d6:0x7a5144;
-    const torsoY=seal?.47:.86;
-    ell(g,0,torsoY,-.32,hoof?.67:.49,.47,.83,hide);
-    ell(g,0,torsoY+.05,.20,.46,.46,.53,hide);
-    if(tag==='cow'){ell(g,-.36,1.06,-.48,.31,.23,.39,0x584454);ell(g,.39,.99,.04,.25,.23,.32,0x584454);}
-    if(!seal){
-      for(const side of [-1,1]){
-        const leg=joint(side<0?'limb-left':'limb-right',side*.315,.61,.32);
-        pipe(leg,0,-.24,0,.106,.49,hide);
-        ell(leg,0,-.52,.04,.135,.09,.17,ink);
-        pipe(g,side*.32,.34,-.77,.093,.57,hide);
-      }
-    }else for(const side of [-1,1])ell(g,side*.48,.17,.20,.32,.12,.27,hide);
-    if(llama)ell(g,0,1.32,.38,.24,.56,.25,hide);
-    const head=joint('actor-head',0,llama?1.75:seal?.72:1.24,.39);
-    ell(head,0,.04,.10,hoof?.43:.31,.32,.34,hide);
-    ell(head,0,-.10,.337,hoof?.345:.25,.17,.23,seal?0xb78f79:0xc29477);
-    eyes(head,hoof?.20:.145,.12,.36);
-    ell(head,0,-.07,.53,.13,.071,.06,ink);
-    for(const side of [-1,1]){
-      const ear=ell(head,side*.247,.32,.057,.086,llama?.31:.16,.068,hide);
-      ear.rotation.z=side*-.49;
-      if(hoof){
-        const horn=ell(head,side*.383,.32,.07,.21,.070,.090,ivory);
-        horn.rotation.z=side*.53;
-      }
-      if(seal)for(let j=0;j<3;j++){
-        const whisker=box(head,side*.24,-.10+j*.039,.454,.23,.011,.013,0xe8d9ce);
-        whisker.rotation.z=side*(j-1)*.21;
+
+  // 1. AVES REGIONALES: Pingüino, Tucán, Guacamayo, Cóndor, Flamenco, Pelícano
+  if (['penguin', 'toucan', 'macaw', 'condor', 'flamingo', 'pelican'].includes(tag)) {
+    const penguin = tag === 'penguin', flamingo = tag === 'flamingo', condor = tag === 'condor', pelican = tag === 'pelican';
+    const plumage = penguin ? 0x1f2b48 : tag === 'toucan' ? 0x192030 : tag === 'macaw' ? 0xd92b4b :
+      condor ? 0x262936 : flamingo ? 0xff6f9c : 0xf3f5f8;
+    const belly = penguin ? ivory : tag === 'toucan' ? 0xffd43b : tag === 'macaw' ? 0xffb703 :
+      condor ? 0x3b3f52 : flamingo ? 0xff9ebb : 0xdbe4ee;
+    const legH = flamingo ? .62 : condor ? .22 : .12;
+    const bodyY = flamingo ? .86 : condor ? .56 : penguin ? .39 : .44;
+    for (const side of [-1, 1]) {
+      if (flamingo) {
+        pipe(g, side * .11, .34, .02, .032, .64, 0xf28482);
+        ell(g, side * .11, .04, .09, .08, .035, .14, 0xe76f51);
+      } else {
+        ell(g, side * .15, .062, .16, .11, .062, .22, penguin || pelican ? 0xff9f1c : 0x485e76);
       }
     }
-  }else{
-    // Agentes de tránsito ("Zorro" gris / chaleco flúo, Caminera, Radar, Mimo, Tiquetero)
-    const isZorro=tag==='officer'||tag==='marshal';
-    const coat={officer:0x52606d,marshal:0x2f6079,mime:0x2b3549,conductor:0x353765,oxygen:0x4f8ca1}[tag]||0x426864;
-    const skin=tag==='mime'?0xffede0:0xd5a084;
-    for(const side of [-1,1]){
-      pipe(g,side*.22,.37,.04,.132,.64,coat);
-      ell(g,side*.22,.092,.15,.19,.083,.25,ink);
+    ell(g, 0, bodyY, 0, condor ? .40 : .33, flamingo ? .28 : .40, flamingo ? .36 : .30, plumage);
+    ell(g, 0, bodyY - .02, .14, .25, flamingo ? .22 : .31, .18, belly);
+    if (condor) {
+      // Collar blanco de peluche del cóndor andino
+      ell(g, 0, bodyY + .24, .06, .30, .09, .27, 0xf8fafc);
     }
-    round(g,0,1.02,0,1.01,.86,.61,.21,coat);
-    // Chaleco reflectivo verde-lima clásico de Zorro / Caminera
-    if(isZorro){
-      box(g,0,1.04,.305,.82,.56,.035,0xb9ff46,'light');
-      box(g,0,1.04,.325,.82,.09,.02,0xffffff,'light');
-    }else{
-      ell(g,0,.85,.18,.48,.29,.25,coat);
-    }
-    for(const side of [-1,1]){
-      const limb=joint(side<0?'limb-left':'limb-right',side*.48,1.28,.05);
-      ell(limb,side*.086,-.24,.076,.133,.30,.134,coat);
-      ell(limb,side*.14,-.47,.18,.135,.125,.129,skin);
-      // Paleta de PARE / silbato en mano derecha para el Zorro
-      if(isZorro&&side===1){
-        pipe(limb,.16,-.54,.30,.028,.34,0xeeeeee);
-        ell(limb,.16,-.72,.32,.17,.17,.04,0xff3b4e,'light');
+    for (const side of [-1, 1]) {
+      const limb = joint(side < 0 ? 'limb-left' : 'limb-right', side * (condor ? .34 : .24), bodyY + .08, -.01);
+      const wingW = condor ? .48 : flamingo ? .22 : .17;
+      const wingH = condor ? .16 : .29;
+      ell(limb, side * (condor ? .34 : .12), condor ? .02 : -.12, -.02, wingW, wingH, condor ? .26 : .095,
+        tag === 'macaw' ? 0x1d7dfa : flamingo ? 0xff4d88 : pelican ? 0xcbd5e1 : plumage);
+      if (tag === 'macaw') {
+        ell(limb, side * .21, -.22, -.05, .14, .18, .065, 0xfacc15);
+        ell(limb, side * .25, -.30, -.07, .10, .14, .05, 0x16a34a);
+      } else if (condor) {
+        for (let f = 0; f < 3; f++) box(limb, side * (.66 + f * .07), .01 - f * .02, -.04 + f * .06, .18, .035, .07, 0x111827);
       }
     }
-    const head=joint('actor-head',0,1.60,.067);
-    ell(head,0,.08,0,.32,.33,.29,skin);
-    eyes(head,.119,.10,.271);
-    ell(head,0,.023,.307,.074,.078,.073,skin);
-    ell(head,0,-.078,.279,.122,.036,.040,0x824b53);
-    ell(head,0,.31,0,.39,.13,.34,isZorro?0x283548:ink);
-    ell(head,0,.23,tag==='marshal'?-.29:.26,.30,.041,.19,isZorro?0x1f2838:coat);
-    if(tag==='mime')for(let row=0;row<3;row++)box(g,0,.82+row*.16,.306,.62,.067,.022,ivory);
-    else{
-      const badge=b.zorroClip==='jaque-caminera'?'CAMINERA':b.zorroClip==='jaque-radar'?'RADAR':
-        tag==='oxygen'?'O₂':tag==='conductor'?'TICKET':tag==='officer'?'ZORRO':'CONTROL';
-      sign(g,badge,0,1.11,.35,.52,.19,ivory,ink);
+    if (flamingo) {
+      pipe(g, 0, 1.20, .14, .058, .54, 0xff7aa8);
     }
+    const headY = flamingo ? 1.48 : condor ? .92 : .73;
+    const head = joint('actor-head', 0, headY, flamingo ? .22 : .05);
+    ell(head, 0, 0, .01, condor ? .21 : .24, .22, .21, condor ? 0x9f4a54 : plumage);
+    eyes(head, .102, .04, .182, 0, flamingo ? .88 : 1);
+    if (tag === 'toucan') {
+      const bk = ell(head, .04, -.04, .34, .13, .11, .34, 0xff8800);
+      bk.rotation.y = .14;
+      ell(head, .06, -.04, .56, .065, .06, .09, 0x111827);
+    } else if (pelican) {
+      ell(head, 0, -.05, .34, .11, .06, .32, 0xfbbf24);
+      ell(head, 0, -.15, .31, .13, .13, .26, 0xf59e0b);
+      ell(head, 0, .20, 0, .22, .08, .22, 0x1d4ed8); // gorra marinera
+    } else if (flamingo) {
+      ell(head, 0, -.05, .24, .08, .07, .18, 0xffe5ec);
+      const tip = ell(head, 0, -.13, .33, .065, .08, .12, 0x181825);
+      tip.rotation.x = .5;
+    } else {
+      ell(head, 0, -.05, .22, penguin ? .09 : .13, .08, penguin ? .15 : .22, 0xffae34);
+    }
+    if (tag === 'macaw') {
+      ell(head, 0, .20, -.01, .048, .16, .06, 0xef4444);
+      box(g, 0, .18, -.28, .14, .06, .46, 0x2563eb);
+    }
+
+  // 2. CARPINCHO CON MATE (Capybara), TATÚ CARRETA (Armadillo), RANA, TORTUGA, DRAGÓN GAUDÍ, MONO
+  } else if (['capybara', 'armadillo', 'turtle', 'frog', 'dragon', 'monkey'].includes(tag)) {
+    if (tag === 'capybara') {
+      const fur = 0x9c6644, muzzle = 0x7f4f24;
+      ell(g, 0, .44, -.06, .44, .36, .66, fur);
+      for (const side of [-1, 1]) {
+        const leg = joint(side < 0 ? 'limb-left' : 'limb-right', side * .27, .22, .24);
+        pipe(leg, 0, -.08, 0, .09, .24, muzzle);
+        pipe(g, side * .28, .16, -.38, .095, .26, muzzle);
+      }
+      const head = joint('actor-head', 0, .66, .44);
+      round(head, 0, 0, .08, .44, .38, .50, .14, fur);
+      round(head, 0, -.03, .28, .34, .28, .22, .08, muzzle);
+      eyes(head, .17, .09, .18, 0, .78);
+      for (const side of [-1, 1]) {
+        ell(head, side * .18, .20, -.06, .06, .08, .05, muzzle);
+        ell(head, side * .08, .02, .39, .03, .04, .02, ink);
+      }
+      // Matecito verde con bombilla plateada equilibrado en la cabeza del carpincho
+      pipe(head, 0, .26, .02, .11, .14, 0x2d6a4f);
+      pipe(head, 0, .33, .02, .115, .035, 0xd4a373);
+      const bomb = pipe(head, .05, .42, .04, .018, .18, 0xe2e8f0, 'y', 'metal');
+      bomb.rotation.z = -.38;
+      // Naranja/mandarina adicional al lomo
+      ell(g, 0, .82, -.12, .11, .10, .11, 0xff8800);
+    } else if (tag === 'armadillo') {
+      const shell = 0x8d7b68, band = 0xb8a38e;
+      ell(g, 0, .38, -.05, .46, .36, .62, shell, 'metal');
+      for (let k = -2; k <= 2; k++) {
+        const ring = pipe(g, 0, .40, k * .14, .45 - Math.abs(k) * .04, .07, k % 2 ? band : 0x6c5ce7 === 0 ? shell : 0x6f5e4d, 'z');
+        ring.scale.y = .78;
+      }
+      const head = joint('actor-head', 0, .34, .56);
+      const snout = new T.Mesh(new T.ConeGeometry(.18, .48, 10), new T.MeshStandardMaterial({color: band, roughness: .5}));
+      snout.rotation.x = Math.PI / 2; snout.position.set(0, 0, .16); head.add(snout);
+      eyes(head, .11, .06, .08, 0, .72);
+      for (const side of [-1, 1]) {
+        ell(head, side * .12, .19, -.05, .055, .15, .04, band);
+        const leg = joint(side < 0 ? 'limb-left' : 'limb-right', side * .30, .16, .20);
+        ell(leg, 0, -.06, 0, .09, .13, .12, 0x5c4d3c);
+      }
+      pipe(g, 0, .20, -.76, .07, .46, band, 'z');
+    } else if (tag === 'turtle') {
+      ell(g, 0, .36, 0, .58, .32, .68, 0x2d6a4f, 'metal');
+      ell(g, 0, .22, 0, .62, .10, .72, 0xd8f3dc);
+      for (let k = -1; k <= 1; k++) box(g, k * .24, .52, 0, .18, .08, .46, 0x52b788);
+      const head = joint('actor-head', 0, .38, .66);
+      ell(head, 0, .04, .12, .19, .18, .24, 0x74c69d);
+      eyes(head, .11, .08, .26, 0, .82);
+      for (const side of [-1, 1]) {
+        const fin = joint(side < 0 ? 'limb-left' : 'limb-right', side * .54, .22, .22);
+        ell(fin, side * .18, -.03, .05, .26, .06, .15, 0x52b788);
+      }
+    } else if (tag === 'frog') {
+      const green = 0x38b000;
+      ell(g, 0, .34, -.04, .40, .30, .46, green);
+      ell(g, 0, .26, .10, .31, .20, .34, 0xd9ed92);
+      const head = joint('actor-head', 0, .52, .22);
+      ell(head, 0, 0, .08, .36, .22, .32, green);
+      for (const side of [-1, 1]) {
+        ell(head, side * .22, .16, .14, .12, .13, .11, 0xff2a55, 'light');
+        ell(head, side * .24, .16, .22, .045, .08, .03, ink);
+        const leg = joint(side < 0 ? 'limb-left' : 'limb-right', side * .38, .22, -.12);
+        ell(leg, side * .08, -.12, .14, .14, .10, .26, 0xff7b00);
+      }
+    } else if (tag === 'monkey') {
+      const brown = 0x7f4f24, face = 0xf3d5b5;
+      ell(g, 0, .48, 0, .28, .36, .25, brown);
+      ell(g, 0, .45, .11, .20, .26, .15, face);
+      const head = joint('actor-head', 0, .86, .05);
+      ell(head, 0, 0, 0, .25, .24, .23, brown);
+      ell(head, 0, -.03, .11, .20, .18, .15, face);
+      eyes(head, .09, .03, .21, 0, .85);
+      for (const side of [-1, 1]) {
+        ell(head, side * .25, .02, 0, .08, .10, .05, face);
+        const arm = joint(side < 0 ? 'limb-left' : 'limb-right', side * .26, .66, .04);
+        pipe(arm, side * .08, -.18, .08, .065, .36, brown);
+        if (side === 1) ell(arm, .14, -.34, .22, .07, .18, .08, 0xfacc15); // banana
+        pipe(g, side * .14, .16, .04, .07, .28, brown);
+      }
+      const tail = pipe(g, .18, .55, -.34, .045, .58, brown); tail.rotation.x = -.7;
+    } else {
+      // Dragón / Salamandra mosaico trencadís (Barcelona)
+      const cols = [0x06b6d4, 0xf97316, 0xec4899, 0xfacc15, 0x22c55e];
+      for (let k = 0; k < 7; k++) {
+        ell(g, Math.sin(k * .6) * .16, .26 + (k < 3 ? .06 : 0), .42 - k * .22, .34 - k * .03, .22, .24, cols[k % cols.length], 'metal');
+        box(g, Math.sin(k * .6) * .16, .46, .42 - k * .22, .09, .14, .11, cols[(k + 2) % cols.length], 'light');
+      }
+      const head = joint('actor-head', 0, .42, .68);
+      round(head, 0, 0, .12, .46, .28, .44, .10, 0x2563eb, 'metal');
+      eyes(head, .16, .10, .26, 0, .9);
+      for (const side of [-1, 1]) {
+        const leg = joint(side < 0 ? 'limb-left' : 'limb-right', side * .38, .18, .25);
+        ell(leg, side * .10, -.06, 0, .14, .12, .18, 0xf97316);
+      }
+    }
+
+  // 3. YACARÉ / CAIMÁN / IGUANA / TIBURÓN / VÍBORA
+  } else if (['caiman', 'iguana', 'shark', 'snake'].includes(tag)) {
+    if (tag === 'shark') {
+      ell(g, 0, .34, .02, .53, .37, .92, 0x3b82f6, 'metal');
+      ell(g, 0, .26, .30, .48, .24, .62, 0xe2e8f0);
+      const fin = new T.Mesh(new T.ConeGeometry(.33, .72, 6), new T.MeshStandardMaterial({color: 0x1d4ed8, roughness: .35}));
+      fin.position.set(0, .77, -.22); fin.rotation.x = -.40; g.add(fin);
+      const tail = joint('actor-head', 0, .35, -.70);
+      ell(tail, 0, .18, -.28, .14, .40, .24, 0x2563eb);
+      for (const side of [-1, 1]) {
+        ell(g, side * .34, .42, .57, .04, .045, .05, ink);
+        const limb = joint(side < 0 ? 'limb-left' : 'limb-right', side * .35, .30, .01);
+        const wing = ell(limb, side * .20, -.04, 0, .32, .07, .24, 0x2563eb); wing.rotation.z = side * -.22;
+      }
+      // Corona de espuma marina
+      for (let s = -2; s <= 2; s++) ell(g, s * .24, .09, .78 - Math.abs(s) * .12, .16, .09, .14, 0xffffff, 'light');
+    } else if (tag === 'snake') {
+      for (let i = 0; i < 9; i++) {
+        const jx = Math.sin(i * .7) * .56;
+        ell(g, jx, .13, -i * .11, .21 - i * .011, .11, .21, i % 2 ? 0x2d6a4f : 0xd9ed92);
+      }
+      const head = joint('actor-head', 0, .24, .22);
+      ell(head, 0, .07, .10, .23, .14, .28, 0x40916c);
+      eyes(head, .115, .11, .26);
+      box(head, 0, .045, .42, .03, .012, .16, 0xff4d6d, 'light');
+    } else {
+      // Yacaré / Caimán / Iguana verde
+      const green = tag === 'iguana' ? 0x4ade80 : 0x3f6212;
+      const ridge = tag === 'iguana' ? 0xfacc15 : 0xa3e635;
+      for (let k = 0; k < 6; k++) {
+        const z = .24 - k * .26, r = .36 - k * .045;
+        ell(g, Math.sin(k * .5) * .08, .24, z, r, .20 - k * .02, .26, green);
+        box(g, Math.sin(k * .5) * .08, .42 - k * .02, z, .06, .13, .11, ridge);
+      }
+      const head = joint('actor-head', 0, .28, .54);
+      round(head, 0, .02, .20, .38, .18, .56, .07, green);
+      round(head, 0, -.07, .20, .34, .09, .50, .04, 0xd9f99d);
+      // Dientes blancos para yacaré o papada naranja para iguana
+      if (tag === 'caiman') {
+        for (let t = -2; t <= 2; t++) box(head, t * .07, -.03, .44, .03, .05, .03, 0xffffff);
+      } else {
+        ell(head, 0, -.14, .16, .05, .14, .18, 0xf97316);
+      }
+      eyes(head, .14, .13, .12, 0, .82);
+      for (const side of [-1, 1]) {
+        const leg = joint(side < 0 ? 'limb-left' : 'limb-right', side * .36, .16, .18);
+        ell(leg, side * .08, -.06, 0, .13, .10, .18, green);
+        ell(g, side * .34, .12, -.34, .13, .10, .18, green);
+      }
+    }
+
+  // 4. MAMÍFEROS GRANDES: Lobo marino, Llama/Alpaca, Coyote, Vaca, Toro, Búfalo, Oso Polar, Reno, San Bernardo
+  } else if (['seal', 'llama', 'coyote', 'bison', 'bull', 'cow', 'polarbear', 'reindeer', 'saintbernard'].includes(tag)) {
+    const seal = tag === 'seal', llama = tag === 'llama', polar = tag === 'polarbear', deer = tag === 'reindeer', dog = tag === 'saintbernard';
+    const hoof = ['bull', 'bison', 'cow', 'reindeer'].includes(tag);
+    const hide = seal ? 0x64748b : llama ? 0xf5ebe0 : tag === 'coyote' ? 0xb07d56 : tag === 'cow' ? 0xf8fafc :
+      polar ? 0xf1f5f9 : deer ? 0x8d5b4c : dog ? 0xd97706 : tag === 'bull' ? 0x292524 : 0x5c3a21;
+    const torsoY = seal ? .46 : dog || tag === 'coyote' ? .70 : .88;
+    ell(g, 0, torsoY, -.30, hoof || polar ? .68 : .48, polar ? .54 : .47, .84, hide);
+    ell(g, 0, torsoY + .06, .20, tag === 'bison' || polar ? .58 : .46, tag === 'bison' ? .58 : .46, .54, tag === 'bison' ? 0x3f2718 : hide);
+    if (tag === 'cow') {
+      ell(g, -.36, 1.06, -.46, .31, .23, .39, 0x1e293b);
+      ell(g, .39, .99, .04, .25, .23, .32, 0x1e293b);
+      ell(g, 0, .62, .42, .12, .14, .10, 0xfbbf24, 'metal'); // cencerro dorado
+    }
+    if (llama) {
+      // Manta aguayo andina multicolor sobre el lomo
+      box(g, 0, 1.12, -.16, .92, .34, .78, 0xe11d48);
+      box(g, 0, 1.14, -.16, .94, .12, .56, 0xfacc15);
+      box(g, 0, 1.15, -.16, .95, .05, .32, 0x06b6d4);
+    }
+    if (polar) {
+      // Bufanda roja invernal
+      pipe(g, 0, 1.02, .34, .44, .16, 0xef4444);
+    }
+    if (dog) {
+      ell(g, 0, .74, -.18, .48, .30, .52, 0xffffff);
+      // Barrilito alpino de rescate/chocolate en el collar
+      pipe(g, 0, .52, .48, .14, .28, 0x92400e, 'x', 'metal');
+    }
+    if (!seal) {
+      for (const side of [-1, 1]) {
+        const leg = joint(side < 0 ? 'limb-left' : 'limb-right', side * .32, torsoY - .24, .30);
+        pipe(leg, 0, -.24, 0, polar ? .14 : .105, .48, dog ? 0xffffff : hide);
+        ell(leg, 0, -.50, .04, .14, .09, .17, polar ? 0xcbd5e1 : ink);
+        pipe(g, side * .32, .34, -.74, polar ? .13 : .095, .56, dog ? 0xffffff : hide);
+      }
+    } else {
+      for (const side of [-1, 1]) ell(g, side * .48, .17, .20, .32, .12, .27, hide);
+      // Pelota playera equilibrada en la nariz de algunos lobos marinos
+    }
+    if (llama || deer) ell(g, 0, 1.32, .36, .23, .54, .24, hide);
+    const head = joint('actor-head', 0, llama || deer ? 1.72 : seal ? .74 : polar ? 1.28 : dog ? 1.05 : 1.24, .40);
+    ell(head, 0, .04, .10, hoof || polar ? .42 : .32, .32, .34, hide);
+    ell(head, 0, -.09, .34, hoof ? .34 : .25, .17, .23, polar ? 0xe2e8f0 : tag === 'cow' ? 0xfda4af : 0xc29477);
+    eyes(head, hoof || polar ? .19 : .145, .12, .36);
+    ell(head, 0, -.06, .53, .12, .07, .06, deer ? 0xef4444 : ink, deer ? 'light' : undefined);
+    for (const side of [-1, 1]) {
+      const ear = ell(head, side * .25, .31, .06, .085, llama ? .32 : polar ? .11 : .17, .07, hide);
+      ear.rotation.z = side * -.45;
+      if (llama) ell(head, side * .33, .44, .06, .065, .065, .065, side < 0 ? 0xf43f5e : 0x06b6d4, 'light'); // borlas andinas
+      if (tag === 'bull' || tag === 'bison' || tag === 'cow') {
+        const span = tag === 'bull' ? .46 : .36;
+        const horn = ell(head, side * span, .34, .08, tag === 'bull' ? .28 : .20, .07, .09, ivory);
+        horn.rotation.z = side * .52;
+      }
+      if (deer) {
+        // Astas ramificadas de reno siberiano
+        pipe(head, side * .26, .48, .02, .035, .48, 0xd6ccc2).rotation.z = side * -.38;
+        pipe(head, side * .42, .62, .06, .028, .26, 0xd6ccc2).rotation.z = side * -.85;
+        pipe(head, side * .32, .56, .14, .025, .22, 0xd6ccc2).rotation.x = .55;
+      }
+      if (seal) for (let j = 0; j < 3; j++) {
+        const w = box(head, side * .24, -.10 + j * .04, .46, .23, .012, .013, 0xf1f5f9);
+        w.rotation.z = side * (j - 1) * .21;
+      }
+    }
+
+  // 5. OBJETOS REGIONALES BAJOS (kind 0 alternativos: canastos, barricas, tacos, fichas, muñecos, cofres)
+  } else if (['barrels', 'tacos', 'terere', 'slotchips', 'matryoshka', 'cannonchest', 'flowerbasket', 'hydrant'].includes(tag)) {
+    round(g, 0, .14, 0, 2.28, .22, .94, .07, 0x2b2540);
+    if (tag === 'barrels') {
+      for (const x of [-.68, 0, .68]) {
+        pipe(g, x, .52, 0, .28, .58, 0x92400e);
+        for (const y of [.36, .68]) pipe(g, x, y, 0, .295, .045, 0x475569, 'y', 'metal');
+        ell(g, x, .86, 0, .18, .12, .18, 0x7e22ce); // racimos de uva
+      }
+    } else if (tag === 'tacos') {
+      box(g, 0, .52, 0, 1.95, .56, .74, 0xf97316);
+      pipe(g, -.45, .98, 0, .16, .42, 0xdc2626); // trompo al pastor
+      ell(g, -.45, 1.23, 0, .14, .07, .14, 0xfacc15); // piña arriba
+      for (const x of [.18, .58]) ell(g, x, .86, .05, .17, .10, .15, 0xfde047);
+      sign(g, 'TACOS 2×1', 0, .52, .40, 1.56, .28, 0xfffbeb, 0x991b1b);
+    } else if (tag === 'terere') {
+      // Termo forrado gigante + guampa con bombilla + canasto de chipas
+      pipe(g, -.58, .60, 0, .25, .74, 0x16a34a, 'y', 'metal');
+      pipe(g, -.58, 1.00, 0, .16, .12, 0xef4444);
+      pipe(g, .05, .48, .05, .16, .38, 0x92400e);
+      pipe(g, .12, .76, .05, .022, .30, 0xe2e8f0, 'y', 'metal').rotation.z = -.32;
+      ell(g, .68, .44, 0, .30, .20, .28, 0xd97706);
+      for (const dx of [.56, .68, .80]) ell(g, dx, .60, 0, .09, .07, .09, 0xfbbf24);
+      sign(g, 'TERERÉ & CHIPA', 0, .20, .50, 1.78, .25, 0xfffbeb, 0x1e3a8a);
+    } else if (tag === 'slotchips') {
+      const cols = [0xef4444, 0x10b981, 0xf59e0b];
+      for (const [k, x] of [-.72, 0, .72].entries()) {
+        const chip = joint(k === 0 ? 'limb-left' : k === 2 ? 'limb-right' : 'actor-head', x, .58, 0);
+        pipe(chip, 0, 0, 0, .33, .12, cols[k], 'z', 'metal');
+        pipe(chip, 0, 0, .01, .21, .13, 0xffffff, 'z', 'light');
+      }
+    } else if (tag === 'matryoshka') {
+      const cols = [0xe11d48, 0x2563eb, 0x16a34a];
+      for (const [k, x] of [-.70, 0, .70].entries()) {
+        const s = 1 - Math.abs(k - 1) * .14;
+        ell(g, x, .44 * s, 0, .26 * s, .32 * s, .25 * s, cols[k]);
+        ell(g, x, .74 * s, 0, .19 * s, .20 * s, .18 * s, cols[k]);
+        ell(g, x, .74 * s, .08, .13 * s, .13 * s, .12 * s, 0xfde2c4);
+      }
+    } else if (tag === 'cannonchest') {
+      round(g, -.42, .48, 0, .86, .52, .62, .08, 0x92400e, 'metal');
+      box(g, -.42, .50, .32, .18, .18, .05, 0xfacc15, 'light');
+      for (const x of [.34, .74]) ell(g, x, .38, 0, .20, .20, .20, 0x1f2937, 'metal');
+    } else if (tag === 'hydrant') {
+      for (const x of [-.72, .72]) {
+        pipe(g, x, .52, 0, .16, .64, 0xdc2626, 'y', 'metal');
+        ell(g, x, .86, 0, .17, .12, .17, 0xef4444, 'metal');
+      }
+      round(g, 0, .48, 0, .72, .48, .26, .05, 0xfacc15, 'metal');
+      sign(g, 'TAXI VIP', 0, .48, .15, .64, .22, 0x111827, 0xfacc15);
+    } else {
+      // Canastas gigantes de flores (Medellín / Antigua / Primavera)
+      for (const [k, x] of [-.68, 0, .68].entries()) {
+        pipe(g, x, .38, 0, .24, .34, 0xb45309);
+        for (let f = 0; f < 5; f++) {
+          const a = f * 1.25;
+          ell(g, x + Math.cos(a) * .13, .62, Math.sin(a) * .13, .12, .10, .12, [0xf43f5e, 0xfacc15, 0xa855f7, 0x38bdf8, 0xfb923c][(f + k) % 5], 'light');
+        }
+      }
+    }
+
+  // 6. PERSONAJES HUMANOS REGIONALES Y AGENTES VIALES
+  } else {
+    const isZorro = tag === 'officer' || tag === 'marshal';
+    const palettes = {
+      officer:   {coat: 0x475569, skirt: 0, skin: 0xd4a373, hat: 0x1e293b, badge: 'ZORRO'},
+      marshal:   {coat: 0x1d4ed8, skirt: 0, skin: 0xd4a373, hat: 0x1e3a8a, badge: 'CONTROL'},
+      conductor: {coat: 0x312e81, skirt: 0, skin: 0xf3d5b5, hat: 0x475569, badge: 'SIBERIA'},
+      oxygen:    {coat: 0xea580c, skirt: 0, skin: 0xd4a373, hat: 0xfacc15, badge: 'AUXILIO O₂'},
+      chipera:   {coat: 0xffffff, skirt: 0xe11d48, skin: 0xd4a373, hat: 0xf59e0b, badge: 'CHIPA'},
+      cebador:   {coat: 0x38bdf8, skirt: 0, skin: 0xe6b89c, hat: 0x1e293b, badge: 'MATE LISTO'},
+      samba:     {coat: 0xfacc15, skirt: 0xec4899, skin: 0xc68642, hat: 0x06b6d4, badge: 'CARNAVAL'},
+      mariachi:  {coat: 0x18181b, skirt: 0, skin: 0xd4a373, hat: 0x18181b, badge: 'MARIACHI'},
+      silletero: {coat: 0xfef3c7, skirt: 0, skin: 0xd4a373, hat: 0xfde68a, badge: 'FERIA FLORES'},
+      palenquera:{coat: 0xfacc15, skirt: 0x2563eb, skin: 0x6f4518, hat: 0xef4444, badge: 'FRUTA FRESCA'},
+      cholita:   {coat: 0xd946ef, skirt: 0x0ea5e9, skin: 0xc68642, hat: 0x451a03, badge: 'ALTIPLANO'},
+      cowboy:    {coat: 0x92400e, skirt: 0, skin: 0xe6b89c, hat: 0xd6ccc2, badge: 'RANCHO'},
+      jazz:      {coat: 0x312e81, skirt: 0, skin: 0x6f4518, hat: 0xfacc15, badge: 'JAZZ CLUB'},
+      showman:   {coat: 0xf8fafc, skirt: 0, skin: 0xe6b89c, hat: 0xfacc15, badge: 'SHOW VIP'}
+    };
+    const p = palettes[tag] || palettes.officer;
+    for (const side of [-1, 1]) {
+      pipe(g, side * .22, .36, .04, .128, .62, p.skirt ? p.skin : 0x1e293b);
+      ell(g, side * .22, .09, .15, .18, .08, .24, ink);
+    }
+    if (p.skirt) {
+      const sk = new T.Mesh(new T.ConeGeometry(.68, .72, 14), new T.MeshStandardMaterial({color: p.skirt, roughness: .45}));
+      sk.position.set(0, .62, 0); g.add(sk);
+      if (tag === 'palenquera') {
+        const sk2 = new T.Mesh(new T.ConeGeometry(.58, .44, 14), new T.MeshStandardMaterial({color: 0xef4444, roughness: .45}));
+        sk2.position.set(0, .78, 0); g.add(sk2);
+      }
+    }
+    round(g, 0, 1.04, 0, .96, .82, .58, .20, p.coat);
+    if (isZorro) {
+      box(g, 0, 1.05, .30, .80, .54, .035, 0xb9ff46, 'light');
+      box(g, 0, 1.05, .32, .80, .09, .02, 0xffffff, 'light');
+    } else if (tag === 'cebador') {
+      box(g, -.20, 1.05, .30, .16, .74, .03, 0xffffff);
+      box(g, .20, 1.05, .30, .16, .74, .03, 0xffffff);
+    } else if (tag === 'mariachi') {
+      for (let y = .80; y <= 1.28; y += .16) {
+        for (const side of [-1, 1]) ell(g, side * .28, y, .30, .035, .035, .02, 0xfacc15, 'light');
+      }
+      box(g, 0, 1.34, .30, .24, .14, .04, 0xef4444); // moño rojo
+    } else if (tag === 'silletero') {
+      // Gran silleta redonda repleta de flores detrás de la espalda
+      pipe(g, 0, 1.35, -.34, .92, .12, 0x16a34a, 'z');
+      const fCols = [0xf43f5e, 0xfacc15, 0xa855f7, 0x38bdf8, 0xffffff, 0xfb923c];
+      for (let ring = 0; ring < 10; ring++) {
+        const a = ring * Math.PI * .2;
+        ell(g, Math.cos(a) * .66, 1.35 + Math.sin(a) * .66, -.27, .17, .17, .09, fCols[ring % fCols.length], 'light');
+      }
+      ell(g, 0, 1.35, -.25, .28, .28, .10, 0xfacc15, 'light');
+    } else if (tag === 'samba') {
+      // Resplandor gigante de plumas de carnaval detrás
+      const fCols = [0xec4899, 0x06b6d4, 0xfacc15, 0x22c55e, 0xa855f7];
+      for (let k = -4; k <= 4; k++) {
+        const a = k * .28;
+        const plume = ell(g, Math.sin(a) * .95, 1.45 + Math.cos(a) * .72, -.26, .13, .48, .06, fCols[(k + 5) % 5], 'light');
+        plume.rotation.z = -a;
+      }
+    } else if (tag === 'oxygen') {
+      for (const side of [-1, 1]) pipe(g, side * .22, 1.12, -.34, .13, .66, 0x38bdf8, 'y', 'metal');
+    }
+
+    for (const side of [-1, 1]) {
+      const limb = joint(side < 0 ? 'limb-left' : 'limb-right', side * .48, 1.28, .05);
+      ell(limb, side * .085, -.24, .075, .13, .29, .13, p.coat);
+      ell(limb, side * .14, -.46, .18, .13, .12, .12, p.skin);
+      if (isZorro && side === 1) {
+        pipe(limb, .16, -.54, .30, .028, .34, 0xeeeeee);
+        ell(limb, .16, -.72, .32, .17, .17, .04, 0xff3b4e, 'light');
+      } else if (tag === 'cebador' && side === -1) {
+        pipe(limb, -.12, -.38, .22, .09, .34, 0xdc2626, 'y', 'metal'); // termo bajo el brazo
+      } else if (tag === 'cebador' && side === 1) {
+        pipe(limb, .14, -.44, .28, .08, .12, 0x78350f); // mate
+      } else if (tag === 'mariachi' && side === 1) {
+        pipe(limb, .15, -.42, .42, .045, .42, 0xfacc15, 'z', 'metal'); // trompeta dorada
+        ell(limb, .15, -.42, .64, .13, .13, .06, 0xfacc15, 'metal');
+      } else if (tag === 'jazz' && side === 1) {
+        pipe(limb, .12, -.46, .34, .055, .44, 0xfacc15, 'y', 'metal'); // saxofón
+        ell(limb, .16, -.62, .44, .12, .12, .10, 0xfde047, 'metal');
+      } else if (tag === 'cowboy' && side === 1) {
+        const lasso = new T.Mesh(new T.TorusGeometry(.36, .025, 8, 20), new T.MeshStandardMaterial({color: 0xfef08a}));
+        lasso.rotation.x = Math.PI / 2; lasso.position.set(.20, .38, .10); limb.add(lasso);
+      }
+    }
+
+    const head = joint('actor-head', 0, 1.60, .065);
+    ell(head, 0, .08, 0, .31, .32, .28, p.skin);
+    eyes(head, .118, .10, .265);
+    ell(head, 0, .02, .30, .07, .075, .07, p.skin);
+    ell(head, 0, -.075, .275, .12, .036, .04, 0x824b53);
+
+    // Sombreros, canastos y tocados típicos en la cabeza
+    if (tag === 'chipera') {
+      pipe(head, 0, .44, 0, .36, .24, 0xd97706); // canasto de mimbre
+      for (const dx of [-.18, 0, .18]) for (const dz of [-.12, .12]) {
+        ell(head, dx, .60, dz, .11, .07, .10, 0xfbbf24); // chipas doradas
+      }
+    } else if (tag === 'palenquera') {
+      pipe(head, 0, .42, 0, .38, .16, 0xe2e8f0, 'y', 'metal');
+      ell(head, -.14, .55, .04, .15, .13, .14, 0x16a34a); // sandía
+      ell(head, .14, .56, -.02, .13, .16, .13, 0xfacc15); // piña
+      ell(head, 0, .54, .16, .14, .09, .08, 0xf97316); // papaya
+    } else if (tag === 'mariachi' || tag === 'cowboy' || tag === 'silletero') {
+      const brim = tag === 'mariachi' ? .64 : .48;
+      pipe(head, 0, .28, 0, brim, .045, p.hat);
+      ell(head, 0, .40, 0, .26, .18, .26, p.hat);
+      if (tag === 'mariachi') pipe(head, 0, .31, 0, brim - .03, .03, 0xfacc15, 'y', 'light');
+    } else if (tag === 'cholita') {
+      pipe(head, 0, .30, 0, .34, .04, p.hat);
+      ell(head, 0, .42, 0, .22, .17, .22, p.hat); // bombín paceño
+      for (const side of [-1, 1]) pipe(head, side * .26, -.08, -.04, .045, .42, 0x18181b); // trenzas
+    } else if (tag === 'conductor') {
+      round(head, 0, .32, 0, .66, .28, .58, .09, 0x475569); // ushanka rusa
+      ell(head, 0, .34, .30, .06, .06, .03, 0xef4444, 'light');
+    } else if (tag === 'samba') {
+      for (let k = -2; k <= 2; k++) ell(head, k * .11, .46 + Math.cos(k * .5) * .10, .06, .06, .24, .04, k % 2 ? 0xfacc15 : 0x06b6d4, 'light');
+    } else {
+      ell(head, 0, .31, 0, .38, .13, .34, p.hat);
+      ell(head, 0, .23, .25, .29, .04, .18, p.hat);
+    }
+
+    const badge = isZorro ? (b?.zorroClip === 'jaque-caminera' ? 'CAMINERA' : b?.zorroClip === 'jaque-radar' ? 'RADAR' : p.badge) : p.badge;
+    sign(g, badge, 0, 1.08, .35, .58, .19, ivory, ink);
   }
-  g.userData.actor=tag;
+  g.userData.actor = tag;
   return g;
 }
 
-function animateLivingObstacle(model,time,phase){
-  const tag=model.userData.actor;
-  if(!tag)return 0;
-  const angle=time*(tag==='penguin'?11:tag==='officer'||tag==='marshal'?9.5:8)+phase;
-  const l=model.getObjectByName('limb-left'),r=model.getObjectByName('limb-right'),head=model.getObjectByName('actor-head');
-  const flight=['macaw','toucan','shark'].includes(tag);
-  if(l)l.rotation.z=Math.sin(angle)*.35;
-  if(r)r.rotation.z=tag==='officer'||tag==='marshal'?.55+Math.sin(angle*1.4)*.28:-Math.sin(angle)*.35;
-  if(head)head.rotation.y=Math.sin(angle*.38)*.23;
-  model.rotation.z=Math.sin(angle)*.045;
-  return flight?Math.max(0,Math.sin(angle*.60))*(tag==='shark'?.51:.31):Math.abs(Math.sin(angle))*.058;
+function livingObstacle(b, kind, kit, useAlt = false) {
+  const tag = kind === 0 ? (useAlt ? (b.altLowActor || b.lowActor) : b.lowActor) :
+              kind === 2 ? (useAlt ? (b.altTallActor || b.tallActor) : b.tallActor) : null;
+  return buildActorByTag(tag, b, kit);
 }
 
-function roadBike({T,ell,box,round,pipe}){
-  const g=new T.Group(), rubber=0x242238, body=0xd95c60;
-  for(const z of [-.71,.66]){
-    pipe(g,0,.32,z,.31,.23,rubber,'x','rubber');
-    pipe(g,0,.32,z,.15,.25,0x8d9dba,'x','metal');
+// Público vivo 3D con camiseta y banderín de los colores de cada ciudad/país
+function buildRoadsideSpectator(colors, {T, ell, box, round, pipe}) {
+  const g = new T.Group();
+  const [c1, c2, skin] = colors;
+  for (const side of [-1, 1]) pipe(g, side * .14, .22, 0, .08, .38, 0x1e293b);
+  round(g, 0, .66, 0, .54, .52, .34, .12, c1);
+  box(g, 0, .66, .175, .20, .50, .02, c2, 'light');
+  const head = new T.Group(); head.name = 'actor-head'; head.position.set(0, 1.06, 0); g.add(head);
+  ell(head, 0, 0, 0, .20, .21, .19, skin || 0xd4a373);
+  ell(head, 0, .16, 0, .22, .09, .21, c2);
+  for (const side of [-1, 1]) {
+    const arm = new T.Group(); arm.name = side < 0 ? 'limb-left' : 'limb-right';
+    arm.position.set(side * .30, .86, 0); g.add(arm);
+    pipe(arm, side * .08, .20, 0, .065, .36, c1);
+    if (side === 1) {
+      pipe(arm, .10, .48, 0, .022, .52, 0xf8fafc);
+      box(arm, .32, .62, 0, .42, .26, .03, c1, 'light');
+      box(arm, .32, .62, .02, .42, .09, .02, c2, 'light');
+    }
   }
-  round(g,0,.53,0,.51,.30,1.00,.09,body);
-  pipe(g,0,.63,.53,.087,.61,0x94a9c2);
-  ell(g,0,.64,.54,.15,.16,.11,0xffedb9,'light');
-  box(g,0,.89,.39,.64,.052,.084,0x505066);
-  ell(g,0,.98,-.13,.26,.34,.23,0x4b688e);
-  const head=new T.Group();head.name='actor-head';head.position.set(0,1.28,-.04);g.add(head);
-  ell(head,0,0,0,.26,.255,.23,0x35405e);
-  ell(head,0,-.04,.151,.238,.117,.10,0x80cedb,'metal');
-  for(const side of [-1,1]){
-    ell(g,side*.21,.70,-.06,.102,.24,.12,0x353955);
-    const arm=ell(g,side*.25,.96,.17,.073,.10,.25,0x4b688e);
-    arm.rotation.x=.22;
-  }
-  g.userData.actor='rider';
+  g.userData.actor = 'fan';
   return g;
+}
+
+function animateLivingObstacle(model, time, phase) {
+  const tag = model?.userData?.actor;
+  if (!tag) return 0;
+  const fast = ['penguin', 'monkey', 'frog', 'samba', 'fan'].includes(tag);
+  const angle = time * (fast ? 11.5 : 8.5) + phase;
+  const l = model.getObjectByName('limb-left'), r = model.getObjectByName('limb-right'), head = model.getObjectByName('actor-head');
+  const flight = ['macaw', 'toucan', 'condor', 'shark', 'pelican'].includes(tag);
+  if (tag === 'fan') {
+    if (l) l.rotation.z = -.45 + Math.sin(angle * 1.3) * .45;
+    if (r) r.rotation.z = .45 - Math.sin(angle * 1.3) * .55;
+    if (head) head.rotation.y = Math.sin(angle * .6) * .25;
+    return Math.abs(Math.sin(angle)) * .16;
+  }
+  if (tag === 'slotchips') {
+    if (l) l.rotation.y = time * 4 + phase;
+    if (r) r.rotation.y = -time * 4 + phase;
+    if (head) head.rotation.y = time * 5 + phase;
+    return 0;
+  }
+  if (l) l.rotation.z = Math.sin(angle) * (flight ? .52 : .35);
+  if (r) r.rotation.z = ['officer', 'marshal', 'chipera', 'samba', 'cowboy'].includes(tag) ?
+    .48 + Math.sin(angle * 1.4) * .32 : -Math.sin(angle) * (flight ? .52 : .35);
+  if (head) head.rotation.y = Math.sin(angle * .42) * .24;
+  model.rotation.z = Math.sin(angle) * (tag === 'samba' ? .09 : .042);
+  return flight ? Math.max(0, Math.sin(angle * .65)) * (tag === 'condor' ? .62 : tag === 'shark' ? .48 : .34) :
+    tag === 'frog' ? Math.max(0, Math.sin(angle * .85)) * .38 : Math.abs(Math.sin(angle)) * .062;
+}
+
+function roadBike({T, ell, box, round, pipe}) {
+  const g = new T.Group(), rubber = 0x242238, body = 0xe11d48;
+  for (const z of [-.71, .66]) {
+    pipe(g, 0, .32, z, .31, .23, rubber, 'x', 'rubber');
+    pipe(g, 0, .32, z, .15, .25, 0x94a3b8, 'x', 'metal');
+  }
+  round(g, 0, .53, 0, .51, .30, 1.00, .09, body, 'metal');
+  // Caja de reparto/encomienda detrás del asiento para darle sabor latinoamericano real
+  round(g, 0, .86, -.52, .54, .44, .48, .06, 0xfacc15);
+  pipe(g, 0, .63, .53, .087, .61, 0x94a9c2);
+  ell(g, 0, .64, .54, .15, .16, .11, 0xffedb9, 'light');
+  box(g, 0, .89, .39, .64, .052, .084, 0x505066);
+  ell(g, 0, .98, -.06, .26, .34, .23, 0x2563eb);
+  const head = new T.Group(); head.name = 'actor-head'; head.position.set(0, 1.28, .02); g.add(head);
+  ell(head, 0, 0, 0, .26, .255, .23, 0x1e293b);
+  ell(head, 0, -.04, .151, .238, .117, .10, 0x38bdf8, 'metal');
+  for (const side of [-1, 1]) {
+    ell(g, side * .21, .70, -.02, .102, .24, .12, 0x353955);
+    const arm = ell(g, side * .25, .96, .19, .073, .10, .25, 0x2563eb);
+    arm.rotation.x = .22;
+  }
+  g.userData.actor = 'rider';
+  return g;
+}
+
+</script><script>
+'use strict';
+
+// Escenarios 3D estilo Mario Kart Wii con 95 %+ de variedad regional:
+// - 51 perfiles únicos de ciudades + 5 distritos arcade
+// - Texturas procedurales de asfalto, adoquines, salar, hielo, arena, pradera Wii y veredas icónicas
+// - 12 segmentos distintos por ciudad divididos en 4 sub-zonas progresivas (0 % repetición contigua)
+// - Monumentos 3D propios de cada ciudad, flora autóctona, colectivos/tranvías/barcos/trenes, puestos típicos y tribunas con hinchada
+
+const WORLD_CITY_PROFILES = [
+  // 0..4 ARGENTINA PATAGONIA & CUYO
+  {id:'faroUshuaia', road:'ice', ground:'snow', curb:[0x38bdf8,0xffffff], fan:[0x38bdf8,0xffffff], flora:'snowPine', arch:'alpine', veh:'boat',
+   low:'penguin', altLow:'barrels', tall:'seal', altTall:'oxygen', sideAnimal:'penguin',
+   stalls:['CENTOLLA AUSTRAL','CHOCOLATE FIN DEL MUNDO'],
+   subzones:['Puerto Canal Beagle','Faro Les Éclaireurs','Bosque de Lengas Nevado','Bahía de Pingüinos']},
+  {id:'glaciarMoreno', road:'ice', ground:'snow', curb:[0x7dd3fc,0xffffff], fan:[0x38bdf8,0xfef08a], flora:'snowPine', arch:'alpine', veh:'boat',
+   low:'penguin', altLow:'barrels', tall:'seal', altTall:'oxygen', sideAnimal:'condor',
+   stalls:['MIRADOR DEL GLACIAR','MATE CALIENTE'],
+   subzones:['Pasarelas Amarillas','Pared Glaciar Perito Moreno','Canal de los Témpanos','Valle Patagónico']},
+  {id:'fitzRoy', road:'asphalt', ground:'snow', curb:[0x38bdf8,0xfef3c7], fan:[0xea580c,0x38bdf8], flora:'pine', arch:'alpine', veh:'camper',
+   low:'condor', altLow:'barrels', tall:'oxygen', altTall:'llama', sideAnimal:'condor',
+   stalls:['REFUGIO ANDINO','EMPANADAS CRIOLLAS'],
+   subzones:['Aldea de Montaña','Sendero Laguna de los Tres','Agujas del Fitz Roy','Estepa de Cóndores']},
+  {id:'centroCivico', road:'ice', ground:'snow', curb:[0x38bdf8,0x991b1b], fan:[0xef4444,0xffffff], flora:'snowPine', arch:'alpine', veh:'camper', cable:true,
+   low:'penguin', altLow:'barrels', tall:'officer', altTall:'saintbernard', sideAnimal:'saintbernard',
+   stalls:['CHOCOLATE EN RAMA','REGIONALES NAHUEL'],
+   subzones:['Centro Cívico Alpino','Calle Mitre · Chocolaterías','Telesillas Cerro Catedral','Costa Lago Nahuel Huapi']},
+  {id:'bodegaAconcagua', road:'asphalt', ground:'grass', curb:[0x7e22ce,0xfef3c7], fan:[0x7e22ce,0xfacc15], flora:'vineyard', arch:'colonial', veh:'camper',
+   low:'barrels', altLow:'condor', tall:'oxygen', altTall:'cebador', sideAnimal:'llama',
+   stalls:['BODEGA DE ROBLE','ACEITUNAS & UVAS'],
+   subzones:['Alameda Mendocina','Ruta de los Viñedos','Arco de la Vendimia & Aconcagua','Quebrada Precordillerana']},
+
+  // 5..6 CHILE
+  {id:'costaneraCenter', road:'asphalt', ground:'plaza', curb:[0xdc2626,0x1d4ed8], fan:[0xdc2626,0xffffff], flora:'pine', arch:'modern', veh:'colectivo', cable:true,
+   low:'condor', altLow:'hydrant', tall:'officer', altTall:'cebador', sideAnimal:'condor',
+   stalls:['MOTE CON HUESILLO','SOPAIPILLAS EXPRESS'],
+   subzones:['Alameda & Buses Rojos','Barrio Bellavista','Gran Torre Costanera & Teleférico','Mirador Cordillera Nevada']},
+  {id:'cerrosValpo', road:'cobble', ground:'water', curb:[0x2563eb,0xef4444], fan:[0xdc2626,0x2563eb], flora:'palm', arch:'cerro', veh:'tram', cable:true,
+   low:'pelican', altLow:'cannonchest', tall:'marshal', altTall:'seal', sideAnimal:'pelican',
+   stalls:['EMPANADAS DE MAR','ARTESANÍAS DEL CERRO'],
+   subzones:['Muelle Prat & Grúas','Ascensores de los Cerros','Cerro Alegre Multicolor','Costanera del Pacífico']},
+
+  // 7..9 ARGENTINA CENTRO, LITORAL & BUENOS AIRES
+  {id:'arcoCordoba', road:'asphalt', ground:'grass', curb:[0x38bdf8,0xef4444], fan:[0x2563eb,0xffffff], flora:'pine', arch:'colonial', veh:'colectivo',
+   low:'capybara', altLow:'barrels', tall:'officer', altTall:'cebador', sideAnimal:'cow',
+   stalls:['ALFAJORES SERRANOS','ASADO & JARRA'],
+   subzones:['Arco de Córdoba','Feria de las Sierras','Puente del Río Serrano','Camino de las Altas Cumbres']},
+  {id:'monumentoBandera', road:'asphalt', ground:'water', curb:[0x38bdf8,0xffffff], fan:[0x1d4ed8,0xfacc15], flora:'cypress', arch:'modern', veh:'boat',
+   low:'capybara', altLow:'terere', tall:'officer', altTall:'cebador', sideAnimal:'capybara',
+   stalls:['CARPINCHO CON MATE','PARRILLA DE RÍO'],
+   subzones:['Bulevar Oroño','Silos & Costanera Paraná','Monumento a la Bandera & Puente','Isla de los Carpinchos']},
+  {id:'obeliscoBA', road:'circuit', ground:'plaza', curb:[0x38bdf8,0xffffff], fan:[0x38bdf8,0xfacc15], flora:'lapacho', arch:'stadium', veh:'colectivo',
+   low:'capybara', altLow:'hydrant', tall:'cebador', altTall:'showman', sideAnimal:'capybara',
+   stalls:['CHORIPÁN DE COSTANERA','MEDIALUNAS CALIENTES'],
+   subzones:['Av. 9 de Julio & Obelisco','Caminito · La Boca Multicolor','Colectivos Fileteados','Clásico de Estadios & Tribunas']},
+
+  // 10 URUGUAY
+  {id:'ramblaMvd', road:'asphalt', ground:'water', curb:[0x2563eb,0xffffff], fan:[0x38bdf8,0x1e293b], flora:'palm', arch:'colonial', veh:'colectivo',
+   low:'capybara', altLow:'terere', tall:'marshal', altTall:'cebador', sideAnimal:'pelican',
+   stalls:['TORTAS FRITAS','TERMO & MATE 24H'],
+   subzones:['Ciudad Vieja & Palacio Salvo','Feria Tristán Narvaja','Letras MONTEVIDEO & Faro','Rambla de Pocitos']},
+
+  // 11..15 PARAGUAY
+  {id:'samuhuChaco', road:'sand', ground:'redEarth', curb:[0xef4444,0x2563eb], fan:[0xef4444,0xffffff], flora:'samuhu', arch:'ranch', veh:'karumbe',
+   low:'armadillo', altLow:'snake', tall:'officer', altTall:'cow', sideAnimal:'flamingo',
+   stalls:['TERERÉ BIEN FRÍO','ASADO A LA ESTACA'],
+   subzones:['Puente Remanso & Karanda’y','Bosque de Samuhú en Flor','Laguna de Flamencos & Yacarés','Estancia Chaqueña']},
+  {id:'carnavalEncarnacion', road:'sand', ground:'beach', curb:[0xef4444,0xffffff], fan:[0xec4899,0xfacc15], flora:'palm', arch:'colonial', veh:'boat',
+   low:'capybara', altLow:'terere', tall:'officer', altTall:'samba', sideAnimal:'capybara',
+   stalls:['CHIPA SO’O PLAYERA','TERERÉ COSTANERA'],
+   subzones:['Playa San José & Sombrillas','Corsódromo · Carnaval Encarnaceno','Molino & Silo Histórico','Puente San Roque & Río Paraná']},
+  {id:'palacioLopez', road:'asphalt', ground:'grass', curb:[0xef4444,0x2563eb], fan:[0xef4444,0xffffff], flora:'lapacho', arch:'colonial', veh:'colectivo',
+   low:'terere', altLow:'capybara', tall:'officer', altTall:'chipera', sideAnimal:'macaw',
+   stalls:['CHIPA BARRERO CALIENTE','REMEDIOS YUYOS TERERÉ'],
+   subzones:['Calle Palma & Panteón','Mercado 4 · Chiperas & Colectivos','Palacio de los López & Bahía','Costanera de Lapachos en Flor']},
+  {id:'ybytyruzuVillarrica', road:'cobble', ground:'redEarth', curb:[0x38bdf8,0xffffff], fan:[0xef4444,0x2563eb], flora:'lapacho', arch:'colonial', veh:'karumbe',
+   low:'terere', altLow:'flowerbasket', tall:'officer', altTall:'chipera', sideAnimal:'cow',
+   stalls:['CHIPA GUAIRÁ','MOSTO HELADO'],
+   subzones:['Bulevar de los Karumbé','Casonas Coloniales del Guairá','Parque Manuel Ortiz & Catedral','Cordillera del Ybytyruzú']},
+  {id:'puenteAmistad', road:'deck', ground:'jungle', curb:[0xef4444,0x16a34a], fan:[0xef4444,0xfacc15], flora:'palm', arch:'modern', veh:'mototaxi',
+   low:'terere', altLow:'hydrant', tall:'officer', altTall:'chipera', sideAnimal:'toucan',
+   stalls:['OFERTA CAJA CERRADA','ELECTRO TURBO 3×1'],
+   subzones:['Av. San Blas & Galerías','Feria de Toldos & Motoqueiros','Arco Dorado Puente de la Amistad','Barranca Verde del Paraná']},
+
+  // 16..18 BRASIL
+  {id:'cataratasArcoiris', road:'deck', ground:'water', curb:[0x16a34a,0xfacc15], fan:[0xfacc15,0x16a34a], flora:'jungle', arch:'port', veh:'boat',
+   low:'toucan', altLow:'monkey', tall:'cow', altTall:'samba', sideAnimal:'toucan',
+   stalls:['AÇAÍ TROPICAL','CALDO DE CANA'],
+   subzones:['Sendero de la Selva','Pasarela Garganta del Diablo','Arcoíris de las Cataratas','Mirador de Tucanes & Coatíes']},
+  {id:'puentePaulista', road:'asphalt', ground:'plaza', curb:[0x16a34a,0xfacc15], fan:[0x111827,0xffffff], flora:'palm', arch:'modern', veh:'colectivo',
+   low:'hydrant', altLow:'slotchips', tall:'marshal', altTall:'showman', sideAnimal:'macaw',
+   stalls:['PASTEL DE FEIRA','COXINHA EXPRESS'],
+   subzones:['Av. Paulista & Museo MASP','Beco de Murales & Cafés','Puente Atirantado en X','Helipuertos & Rascacielos']},
+  {id:'cristoCorcovado', road:'copacabana', ground:'beach', curb:[0x16a34a,0xfacc15], fan:[0xfacc15,0x2563eb], flora:'palm', arch:'cerro', veh:'tram', cable:true,
+   low:'macaw', altLow:'flowerbasket', tall:'samba', altTall:'palenquera', sideAnimal:'macaw',
+   stalls:['ÁGUA DE COCO GELADA','PÃO DE QUEIJO'],
+   subzones:['Ondas de Copacabana','Sambódromo & Carrozas','Cristo Redentor & Pan de Azúcar','Playa Ipanema & Morros']},
+
+  // 19..21 BOLIVIA
+  {id:'misionesSantaCruz', road:'asphalt', ground:'jungle', curb:[0xef4444,0x16a34a], fan:[0x16a34a,0xfacc15], flora:'palm', arch:'colonial', veh:'mototaxi',
+   low:'monkey', altLow:'toucan', tall:'officer', altTall:'palenquera', sideAnimal:'monkey',
+   stalls:['SONSO A LA BRASA','MAJADITO CRUCEÑO'],
+   subzones:['Plaza 24 de Septiembre','Arcos Coloniales Chiquitanos','Cristo Redentor Cruceño','Cabañas del Río Piraí']},
+  {id:'salarUyuni', road:'salt', ground:'salt', curb:[0x38bdf8,0xffffff], fan:[0xef4444,0xfacc15], flora:'cactus', arch:'inca', veh:'camper',
+   low:'flamingo', altLow:'llama', tall:'llama', altTall:'cholita', sideAnimal:'flamingo',
+   stalls:['ARTESANÍA DE SAL','QUINUA CALIENTE'],
+   subzones:['Espejo Hexagonal de Sal','Hotel de Sal & Banderas','Isla Incahuasi de Cardones','Laguna Colorada de Flamencos']},
+  {id:'telefericoLaPaz', road:'cobble', ground:'desert', curb:[0xdc2626,0xfacc15], fan:[0xd946ef,0x0ea5e9], flora:'cactus', arch:'cerro', veh:'colectivo', cable:true,
+   low:'llama', altLow:'flowerbasket', tall:'oxygen', altTall:'cholita', sideAnimal:'llama',
+   stalls:['SALTEÑAS PACEÑAS','API CON PASTEL'],
+   subzones:['Laderas de Ladrillo','Mercado de las Brujas','Cabinas de Mi Teleférico & Illimani','Mirador del Altiplano']},
+
+  // 22..23 PERÚ
+  {id:'machuPicchu', road:'cobble', ground:'grass', curb:[0xdc2626,0xffffff], fan:[0xdc2626,0xfacc15], flora:'pine', arch:'inca', veh:'train',
+   low:'llama', altLow:'flowerbasket', tall:'llama', altTall:'cholita', sideAnimal:'condor',
+   stalls:['CHICHA MORADA','CHOCLO CON QUESO'],
+   subzones:['Muros Incas de Piedra','Mercado Textil Pisac','Andenes de Machu Picchu','Cumbres del Valle Sagrado']},
+  {id:'costaVerdeLima', road:'asphalt', ground:'water', curb:[0xdc2626,0xffffff], fan:[0xdc2626,0xffffff], flora:'palm', arch:'colonial', veh:'mototaxi',
+   low:'pelican', altLow:'cannonchest', tall:'officer', altTall:'seal', sideAnimal:'pelican',
+   stalls:['CEVICHE TURBO','ANTICUCHOS & PICARONES'],
+   subzones:['Balcones Coloniales de Madera','Malecón de Miraflores & Parapentes','Faro de la Marina','Bajada de Acantilados']},
+
+  // 24..25 ECUADOR
+  {id:'laPerlaGuayaquil', road:'asphalt', ground:'water', curb:[0xfacc15,0x1d4ed8], fan:[0xfacc15,0x1d4ed8], flora:'palm', arch:'colonial', veh:'boat',
+   low:'iguana', altLow:'turtle', tall:'marshal', altTall:'palenquera', sideAnimal:'iguana',
+   stalls:['ENCEBOLLADO EXPRÉS','BOLÓN DE VERDE'],
+   subzones:['Parque de las Iguanas','Malecón 2000 & Pérgolas','Rueda La Perla & Cerro Santa Ana',' Costanera del Río Guayas']},
+  {id:'mitadDelMundo', road:'equator', ground:'grass', curb:[0xfacc15,0xdc2626], fan:[0xfacc15,0x2563eb], flora:'pine', arch:'colonial', veh:'chiva',
+   low:'condor', altLow:'llama', tall:'officer', altTall:'cholita', sideAnimal:'llama',
+   stalls:['CANELAZO QUITEÑO','EMPANADAS DE VIENTO'],
+   subzones:['Centro Histórico & Panecillo','Avenida de los Volcanes','Monumento Mitad del Mundo 0°00’','Mirador Equinoccial']},
+
+  // 26..28 COLOMBIA
+  {id:'monserrateBogota', road:'asphalt', ground:'grass', curb:[0xfacc15,0x1d4ed8], fan:[0xfacc15,0xdc2626], flora:'pine', arch:'colonial', veh:'chiva', cable:true,
+   low:'flowerbasket', altLow:'terere', tall:'officer', altTall:'silletero', sideAnimal:'condor',
+   stalls:['TINTO & OBLEAS','AJIACO SANTAFEREÑO'],
+   subzones:['La Candelaria Colonial','Torres de Ladrillo & Chivas','Cerro de Monserrate & Teleférico','Sabana Andina']},
+  {id:'comunaMedellin', road:'asphalt', ground:'jungle', curb:[0x16a34a,0xfacc15], fan:[0x22c55e,0xffffff], flora:'jungle', arch:'cerro', veh:'chiva', cable:true,
+   low:'flowerbasket', altLow:'macaw', tall:'silletero', altTall:'samba', sideAnimal:'macaw',
+   stalls:['BANDEJA PAISA','CAFÉ DE ORIGEN'],
+   subzones:['Desfile de Silleteros','Escaleras & Murales Comuna 13','Cabinas de Metrocable','Cafetales & Orquídeas']},
+  {id:'murallaCartagena', road:'cobble', ground:'water', curb:[0xfacc15,0xef4444], fan:[0xfacc15,0x2563eb], flora:'palm', arch:'colonial', veh:'boat',
+   low:'cannonchest', altLow:'pelican', tall:'palenquera', altTall:'marshal', sideAnimal:'pelican',
+   stalls:['AREPA DE HUEVO','FRUTAS PALENQUERAS'],
+   subzones:['Balcones con Buganvilias','Torre del Reloj Amarilla','Murallas, Garitas & Galeón','Bocagrande frente al Caribe']},
+
+  // 29 VENEZUELA
+  {id:'puenteMaracaibo', road:'asphalt', ground:'water', curb:[0xfacc15,0x1d4ed8], fan:[0x991b1b,0xfacc15], flora:'palm', arch:'port', veh:'boat',
+   low:'capybara', altLow:'barrels', tall:'palenquera', altTall:'marshal', sideAnimal:'macaw',
+   stalls:['AREPA REINA PEPIADA','TEQUEÑOS CALIENTES'],
+   subzones:['Paseo del Lago & Palmeras','Areperas & Balancines','Puente sobre el Lago & Salto Ángel','Costa Caribeña']},
+
+  // 30..35 PANAMÁ & CENTROAMÉRICA
+  {id:'esclusaPanama', road:'deck', ground:'water', curb:[0xdc2626,0x1d4ed8], fan:[0xdc2626,0xffffff], flora:'palm', arch:'port', veh:'cargo',
+   low:'turtle', altLow:'pelican', tall:'marshal', altTall:'palenquera', sideAnimal:'pelican',
+   stalls:['RASPADO PANAMEÑO','PATACONES DEL CANAL'],
+   subzones:['Casco Antiguo','Compuertas de Miraflores','Megabuque Panamax & Grúas','Skyline Frente al Pacífico']},
+  {id:'volcanArenal', road:'asphalt', ground:'jungle', curb:[0x1d4ed8,0xdc2626], fan:[0xdc2626,0x1d4ed8], flora:'jungle', arch:'ranch', veh:'sarchi',
+   low:'frog', altLow:'toucan', tall:'cow', altTall:'silletero', sideAnimal:'toucan',
+   stalls:['GALLO PINTO PURA VIDA','CAFÉ DEL VOLCÁN'],
+   subzones:['Carretas Pintadas de Sarchí','Puentes Colgantes de Selva','Volcán Arenal en Erupción','Cascadas & Ranas Ojos Rojos']},
+  {id:'arbolesManagua', road:'asphalt', ground:'water', curb:[0x2563eb,0xffffff], fan:[0x2563eb,0xffffff], flora:'palm', arch:'colonial', veh:'mototaxi',
+   low:'iguana', altLow:'macaw', tall:'officer', altTall:'palenquera', sideAnimal:'macaw',
+   stalls:['NACATAMAL & VIGORÓN','CACAO HELADO'],
+   subzones:['Avenida Bolívar','Árboles de la Vida Luminosos','Puerto Salvador Allende','Lago Xolotlán & Momotombo']},
+  {id:'cristoPicacho', road:'cobble', ground:'grass', curb:[0x0ea5e9,0xffffff], fan:[0x0ea5e9,0xffffff], flora:'pine', arch:'colonial', veh:'chiva',
+   low:'macaw', altLow:'barrels', tall:'officer', altTall:'silletero', sideAnimal:'macaw',
+   stalls:['BALEADAS CATRACHAS','CAFÉ DE ALTURA'],
+   subzones:['Cuestas Coloniales','Bosque de Pinos','Cristo de El Picacho','Mirador del Valle']},
+  {id:'salvadorMundo', road:'asphalt', ground:'plaza', curb:[0x1d4ed8,0xffffff], fan:[0x1d4ed8,0xffffff], flora:'palm', arch:'modern', veh:'mototaxi',
+   low:'turtle', altLow:'slotchips', tall:'marshal', altTall:'palenquera', sideAnimal:'pelican',
+   stalls:['PUPUSAS REVUELTAS 2×1','HORCHATA DE MORRO'],
+   subzones:['Centro Histórico','Pupuserías en Ruta','Monumento Salvador del Mundo','Olas de Surf City & Volcán']},
+  {id:'arcoAntigua', road:'cobble', ground:'plaza', curb:[0x38bdf8,0xffffff], fan:[0x38bdf8,0xfacc15], flora:'flower', arch:'colonial', veh:'chiva',
+   low:'flowerbasket', altLow:'macaw', tall:'silletero', altTall:'cholita', sideAnimal:'macaw',
+   stalls:['CHICKEN BUS EXPRÉS','ATOL DE ELOTE'],
+   subzones:['Empedrado & Alfombras de Flores','Mercado de Jade & Textiles','Arco de Santa Catalina & Volcán','Fincas Cafetaleras']},
+
+  // 36..38 MÉXICO
+  {id:'piramideMaya', road:'sand', ground:'beach', curb:[0x16a34a,0xdc2626], fan:[0x16a34a,0xffffff], flora:'palm', arch:'inca', veh:'boat',
+   low:'iguana', altLow:'turtle', tall:'palenquera', altTall:'samba', sideAnimal:'macaw',
+   stalls:['COCHINITA PIBIL','MARQUESITAS MAYAS'],
+   subzones:['Zona Hotelera Turquesa','Cenote Sagrado & Selva','Pirámide de Chichén Itzá','Playa de Tortugas & Guacamayos']},
+  {id:'angelReforma', road:'asphalt', ground:'plaza', curb:[0x16a34a,0xdc2626], fan:[0x16a34a,0xef4444], flora:'palm', arch:'colonial', veh:'cab',
+   low:'tacos', altLow:'flowerbasket', tall:'mariachi', altTall:'officer', sideAnimal:'coyote',
+   stalls:['TACOS AL PASTOR','CHURROS & ELOTES'],
+   subzones:['Paseo de la Reforma & Papel Picado','Taquerías & Mariachis','Ángel de la Independencia & Bellas Artes','Trajineras de Xochimilco']},
+  {id:'cerroLaSilla', road:'asphalt', ground:'desert', curb:[0x16a34a,0xdc2626], fan:[0xf97316,0x1e3a8a], flora:'cactus', arch:'modern', veh:'camper',
+   low:'coyote', altLow:'armadillo', tall:'officer', altTall:'cowboy', sideAnimal:'coyote',
+   stalls:['CARNE ASADA REGIA','CABRITO AL PASTOR'],
+   subzones:['Macroplaza Regia','Hornos de Parque Fundidora','Cerro de la Silla','Cañón de Cactus & Coyotes']},
+
+  // 39..46 ESTADOS UNIDOS & ATLÁNTICO
+  {id:'muroRioBravo', road:'sand', ground:'desert', curb:[0xb45309,0xfef3c7], fan:[0x1d4ed8,0xdc2626], flora:'cactus', arch:'ranch', veh:'camper',
+   low:'coyote', altLow:'armadillo', tall:'marshal', altTall:'cowboy', sideAnimal:'coyote',
+   stalls:['BURRITOS FRONTERA','LIMONADA DESIERTO'],
+   subzones:['Ribera del Río Bravo','Tramo del Muro & Torres','Abertura del Desierto','Meseta de Sahuaros']},
+  {id:'dinerRuta66', road:'sand', ground:'desert', curb:[0xdc2626,0xffffff], fan:[0xdc2626,0x1d4ed8], flora:'cactus', arch:'ranch', veh:'camper',
+   low:'armadillo', altLow:'coyote', tall:'coyote', altTall:'cowboy', sideAnimal:'coyote',
+   stalls:['ROUTE 66 DINER','MILKSHAKE & BURGER'],
+   subzones:['Asfalto Escudo Route 66','Diner Retro Neón 50s','Cadillacs Clavados & Gasolinera','Monument Valley Rojo']},
+  {id:'ranchoTexas', road:'asphalt', ground:'grass', curb:[0xdc2626,0x1d4ed8], fan:[0x92400e,0xfef3c7], flora:'cactus', arch:'ranch', veh:'camper',
+   low:'armadillo', altLow:'barrels', tall:'bison', altTall:'cowboy', sideAnimal:'bison',
+   stalls:['TEXAS BBQ RIBS','CHILI & CORNBREAD'],
+   subzones:['Portales Longhorn','Graneros & Molinos de Viento','Pradera de Búfalos','Rodeo Estrella Solitaria']},
+  {id:'vegasStrip', road:'circuit', ground:'plaza', curb:[0xfacc15,0xec4899], fan:[0xec4899,0xfacc15], flora:'palm', arch:'neon', veh:'cab',
+   low:'slotchips', altLow:'hydrant', tall:'showman', altTall:'officer', sideAnimal:'flamingo',
+   stalls:['JACKPOT BUFFET','CAPILLA EXPRÉS 24H'],
+   subzones:['Cartel Fabulous Strip','Fuentes Danzantes & Mini Eiffel','Pirámide Láser & Rueda Neón','Bulevar de Casinos']},
+  {id:'hollywoodHills', road:'fame', ground:'beach', curb:[0xec4899,0xfacc15], fan:[0xfacc15,0xec4899], flora:'tallPalm', arch:'modern', veh:'camper',
+   low:'hydrant', altLow:'slotchips', tall:'showman', altTall:'marshal', sideAnimal:'pelican',
+   stalls:['FOOD TRUCK TACO','SMOOTHIE VIP'],
+   subzones:['Paseo de la Fama · Estrellas','Bulevar de Palmeras Beverly','Colinas Letrero HOLLYWOOD','Estudios de Cine & Reflectores']},
+  {id:'steamboatNola', road:'cobble', ground:'water', curb:[0x7e22ce,0xfacc15], fan:[0x7e22ce,0x16a34a], flora:'cypress', arch:'french', veh:'steamboat',
+   low:'caiman', altLow:'frog', tall:'marshal', altTall:'jazz', sideAnimal:'caiman',
+   stalls:['BEIGNETS CALIENTES','GUMBO & JAZZ'],
+   subzones:['Balcones French Quarter','Desfile Mardi Gras','Vapor a Paletas del Misisipi','Pantano Bayou de Caimanes']},
+  {id:'manhattanNYC', road:'asphalt', ground:'plaza', curb:[0xfacc15,0x18181b], fan:[0x1d4ed8,0xf97316], flora:'topiary', arch:'modern', veh:'cab',
+   low:'hydrant', altLow:'slotchips', tall:'officer', altTall:'showman', sideAnimal:'pelican',
+   stalls:['HOT DOG & PRETZEL','PIZZA SLICE $1'],
+   subzones:['Pantallas de Times Square','Taxis Amarillos & Vapor','Puente de Brooklyn & Estatua Libertad','Central Park & Rascacielos']},
+  {id:'cargueroAtlantico', road:'deck', ground:'water', curb:[0xfacc15,0x1e293b], fan:[0xf97316,0xffffff], flora:'none', arch:'port', veh:'cargo',
+   low:'shark', altLow:'turtle', tall:'shark', altTall:'marshal', sideAnimal:'shark',
+   stalls:['CANTINA DE PROA','SOPA DE MARINERO'],
+   subzones:['Cubierta de Contenedores','Puente de Mando & Grúas','Islote del Faro en Tormenta','Mar Abierto de Tiburones']},
+
+  // 47..50 EUROPA & SIBERIA
+  {id:'ponteLisboa', road:'copacabana', ground:'water', curb:[0x16a34a,0xdc2626], fan:[0xdc2626,0x16a34a], flora:'palm', arch:'azulejo', veh:'tram',
+   low:'pelican', altLow:'cannonchest', tall:'marshal', altTall:'cebador', sideAnimal:'pelican',
+   stalls:['PASTÉIS DE BELÉM','SARDINHAS ASSADAS'],
+   subzones:['Fachadas de Azulejos & Calçada','Cuesta del Tranvía Amarillo 28','Puente Rojo 25 de Abril & Torre Belém','Ribera del Río Tajo']},
+  {id:'puertaAlcala', road:'circuit', ground:'plaza', curb:[0xdc2626,0xfacc15], fan:[0xffffff,0xfacc15], flora:'topiary', arch:'colonial', veh:'colectivo',
+   low:'hydrant', altLow:'barrels', tall:'bull', altTall:'officer', sideAnimal:'bull',
+   stalls:['BOCATA DE CALAMARES','CHURROS SAN GINÉS'],
+   subzones:['Gran Vía & Cibeles','Puerta de Alcalá','Paseo Castellana & Coliseo Blanco','Recta Real de Tribunas']},
+  {id:'sagradaFamilia', road:'circuit', ground:'beach', curb:[0x1d4ed8,0xdc2626], fan:[0x1d4ed8,0xdc2626], flora:'palm', arch:'colonial', veh:'tram',
+   low:'dragon', altLow:'flowerbasket', tall:'showman', altTall:'samba', sideAnimal:'pelican',
+   stalls:['PAELLA MARINERA','CREMA CATALANA'],
+   subzones:['Ramblas & Mosaicos Gaudí','Torres de la Sagrada Familia','Playa de la Barceloneta','Coliseo Blaugrana & Hinchada']},
+  {id:'eiffelSanBasilio', road:'ice', ground:'snow', curb:[0x2563eb,0xef4444], fan:[0xef4444,0xfacc15], flora:'snowPine', arch:'kremlin', veh:'train',
+   low:'penguin', altLow:'matryoshka', tall:'conductor', altTall:'polarbear', sideAnimal:'reindeer',
+   stalls:['CRÊPES DE PARÍS','TÉ DEL TRANSIBERIANO'],
+   subzones:['París Nevado & Torre Eiffel','Taiga de Abedules & Renos','Moscú · Kremlin & San Basilio','Expreso Transiberiano a Siberia']}
+];
+
+const ARCADE_PROFILES = [
+  {id:'puertoNeon', road:'deck', ground:'water', curb:[0x06b6d4,0xf97316], fan:[0x06b6d4,0xfacc15], flora:'palm', arch:'port', veh:'cargo',
+   stalls:['ADUANA EXPRÉS','CONTENEDOR SORPRESA'],
+   subzones:['Muelle de Grúas Gigantes','Zona Franca de Contenedores','Puente Levadizo Neón','Terminal Marítima']},
+  {id:'mercadoElevado', road:'cobble', ground:'plaza', curb:[0xec4899,0xfacc15], fan:[0xec4899,0x38bdf8], flora:'lapacho', arch:'colonial', veh:'mototaxi',
+   stalls:['CHIPAS & JUGOS','OFERTA RELÁMPAGO'],
+   subzones:['Viaducto de Toldos','Pasaje de Faroles & Puestos','Estación del Monorriel',' Terraza del Mercado']},
+  {id:'distritoCentrico', road:'asphalt', ground:'plaza', curb:[0x8b5cf6,0xfde047], fan:[0x8b5cf6,0xffffff], flora:'topiary', arch:'modern', veh:'cab',
+   stalls:['CAFÉ DE OFICINA','SELLADO AL INSTANTE'],
+   subzones:['Torres Financieras','Plaza de las Pantallas LED','Túnel de Rascacielos','Rotonda del Obelisco Neón']},
+  {id:'canalIndustrial', road:'deck', ground:'water', curb:[0x10b981,0xfbbf24], fan:[0x10b981,0xffffff], flora:'cypress', arch:'port', veh:'steamboat',
+   stalls:['TALLER TURBO','REPUESTOS EL TUERCA'],
+   subzones:['Esclusas del Canal','Refinería Luminosa','Puente Ferroviario','Dársena de Remolcadores']},
+  {id:'autodromoRebusque', road:'circuit', ground:'grass', curb:[0xef4444,0xffffff], fan:[0xef4444,0xfacc15], flora:'topiary', arch:'stadium', veh:'colectivo',
+   stalls:['TERERÉ TURBO','TALLER DE BACHES'],
+   subzones:['Recta Principal & Boxes','Curva de la Feria & Globos','Parque de la Rueda Gigante','Tribuna Mayor del Rebusque']}
+];
+
+// Enriquecer WORLD_STAGES antes de que rail.js los copie a DISTRICTS
+if (typeof WORLD_STAGES !== 'undefined') {
+  for (let i = 0; i < WORLD_STAGES.length; i++) {
+    const prof = WORLD_CITY_PROFILES[i];
+    if (!prof) continue;
+    const st = WORLD_STAGES[i];
+    st.lowActor = st.lowActor || prof.low;
+    st.altLowActor = prof.altLow;
+    st.tallActor = st.tallActor || prof.tall;
+    st.altTallActor = prof.altTall;
+    st.sideAnimal = prof.sideAnimal;
+    st.cityProfile = prof;
+    st.subzones = prof.subzones;
+  }
+}
+
+function createRegionalSceneryKit({T, bendMaterial, paint, mesh, box, round, ell, pipe, sign, shadow, batchGroup, rng}) {
+  const texCache = new Map();
+  const matCache = new Map();
+
+  // Primitivas compartidas para que batchGroup agrupe todo en muy pocos InstancedMesh
+  const cone4 = new T.ConeGeometry(1, 1, 4);
+  const cone6 = new T.ConeGeometry(1, 1, 6);
+  const cone12 = new T.ConeGeometry(1, 1, 12);
+  const torus = new T.TorusGeometry(1, .14, 8, 22);
+  const halfArch = new T.TorusGeometry(1, .12, 8, 20, Math.PI);
+  const groundPlane = new T.PlaneGeometry(1, 1);
+
+  function makeCanvasTex(key, w, h, rx, ry, drawFn) {
+    const id = key + ':' + rx + 'x' + ry;
+    if (texCache.has(id)) return texCache.get(id);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    drawFn(c.getContext('2d'), w, h);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.anisotropy = 4;
+    texCache.set(id, t);
+    return t;
+  }
+
+  function roadMaterial(style) {
+    if (matCache.has('road:' + style)) return matCache.get('road:' + style);
+    const tex = makeCanvasTex('road:' + style, 256, 256, 1, 5, (ctx, w, h) => {
+      if (style === 'cobble') {
+        ctx.fillStyle = '#6c625b'; ctx.fillRect(0, 0, w, h);
+        for (let row = 0; row < 16; row++) {
+          const y = row * 16, off = (row % 2) * 12;
+          for (let col = -1; col < 12; col++) {
+            const shade = 128 + ((row * 17 + col * 31) % 44);
+            ctx.fillStyle = `rgb(${shade + 14},${shade + 6},${shade - 4})`;
+            ctx.beginPath();
+            ctx.roundRect(col * 24 + off + 2, y + 2, 20, 12, 4);
+            ctx.fill();
+          }
+        }
+      } else if (style === 'copacabana') {
+        ctx.fillStyle = '#475060'; ctx.fillRect(26, 0, w - 52, h);
+        // Franjas laterales con ondas blancas y negras estilo Copacabana / Lisboa
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 28, h); ctx.fillRect(w - 28, 0, 28, h);
+        ctx.fillStyle = '#1e293b';
+        for (let y = 0; y < h; y += 8) {
+          const wave = Math.sin(y * .098) * 7;
+          ctx.fillRect(8 + wave, y, 10, 8);
+          ctx.fillRect(w - 18 - wave, y, 10, 8);
+        }
+      } else if (style === 'sand') {
+        const g = ctx.createLinearGradient(0, 0, w, 0);
+        g.addColorStop(0, '#c69255'); g.addColorStop(.5, '#dba96d'); g.addColorStop(1, '#c69255');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(255,242,210,0.22)' : 'rgba(120,74,32,0.18)';
+          ctx.fillRect((i * 73) % w, (i * 41) % h, 4, 3);
+        }
+      } else if (style === 'ice' || style === 'salt') {
+        ctx.fillStyle = style === 'salt' ? '#dbeafe' : '#8ab8d0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = style === 'salt' ? 'rgba(255,255,255,0.85)' : 'rgba(224,247,255,0.55)';
+        ctx.lineWidth = 2.5;
+        if (style === 'salt') {
+          // Hexágonos naturales del Salar de Uyuni
+          for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) {
+            const cx = c * 56 + (r % 2) * 28, cy = r * 46;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = k * Math.PI / 3;
+              const px = cx + Math.cos(a) * 28, py = cy + Math.sin(a) * 26;
+              k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.stroke();
+          }
+        } else {
+          for (let i = 0; i < 18; i++) {
+            ctx.beginPath();
+            ctx.moveTo((i * 37) % w, (i * 53) % h);
+            ctx.lineTo(((i * 37) % w) + 34, ((i * 53) % h) + 28);
+            ctx.stroke();
+          }
+        }
+      } else if (style === 'deck') {
+        ctx.fillStyle = '#475569'; ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 16) {
+          ctx.fillStyle = y % 32 === 0 ? '#526075' : '#3e4c5e';
+          ctx.fillRect(0, y, w, 14);
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(8, 0, 8, h); ctx.fillRect(w - 16, 0, 8, h);
+      } else {
+        // Asfalto Mario Kart Wii de alta definición (+ variantes circuit, equator, fame)
+        ctx.fillStyle = style === 'circuit' ? '#3a4252' : '#444b5c';
+        ctx.fillRect(0, 0, w, h);
+        // Grano de asfalto
+        for (let i = 0; i < 550; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(15,20,32,0.12)';
+          ctx.fillRect((i * 97) % w, (i * 59) % h, 3, 3);
+        }
+        // Huella sutil de neumáticos en los 3 carriles
+        ctx.fillStyle = 'rgba(20,24,34,0.16)';
+        for (const lx of [46, 128, 210]) {
+          ctx.fillRect(lx - 18, 0, 10, h);
+          ctx.fillRect(lx + 8, 0, 10, h);
+        }
+        if (style === 'equator') {
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(122, 0, 12, h);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(126, 0, 4, h);
+        } else if (style === 'fame') {
+          ctx.fillStyle = '#1f2430'; ctx.fillRect(0, 0, 26, h); ctx.fillRect(w - 26, 0, 26, h);
+          ctx.fillStyle = '#f472b6';
+          for (let y = 24; y < h; y += 64) {
+            ctx.beginPath(); ctx.arc(13, y, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(w - 13, y, 8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      // Líneas blancas/amarillas laterales y divisores de carril limpios estilo Wii
+      ctx.fillStyle = 'rgba(255,250,235,0.88)';
+      ctx.fillRect(14, 0, 5, h);
+      ctx.fillRect(w - 19, 0, 5, h);
+      ctx.fillStyle = style === 'circuit' ? '#fef08a' : 'rgba(255,248,220,0.78)';
+      for (let y = 10; y < h; y += 42) {
+        ctx.fillRect(86, y, 5, 22);
+        ctx.fillRect(165, y, 5, 22);
+      }
+    });
+    const rough = style === 'ice' || style === 'salt' ? .16 : style === 'deck' ? .38 : style === 'sand' ? .82 : .55;
+    const metal = style === 'ice' || style === 'salt' ? .28 : style === 'deck' ? .35 : .06;
+    const mat = bendMaterial(new T.MeshStandardMaterial({map: tex, roughness: rough, metalness: metal, envMapIntensity: style === 'salt' || style === 'ice' ? 1.45 : .85}));
+    matCache.set('road:' + style, mat);
+    return mat;
+  }
+
+  function groundMaterial(style, fallbackColor) {
+    const key = 'ground:' + style + ':' + fallbackColor;
+    if (matCache.has(key)) return matCache.get(key);
+    const tex = makeCanvasTex('ground:' + style, 256, 256, 8, 3, (ctx, w, h) => {
+      if (style === 'grass') {
+        // Pradera a franjas cortadas de dos tonos típica de Mario Kart Wii
+        ctx.fillStyle = '#4ead4b'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#62c356';
+        for (let y = 0; y < h; y += 64) ctx.fillRect(0, y, w, 32);
+        for (let i = 0; i < 300; i++) {
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(255,240,130,0.28)' : 'rgba(30,90,35,0.18)';
+          ctx.fillRect((i * 83) % w, (i * 47) % h, 3, 5);
+        }
+      } else if (style === 'redEarth') {
+        ctx.fillStyle = '#b85332'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#5e9e47';
+        for (let i = 0; i < 90; i++) {
+          ctx.beginPath(); ctx.arc((i * 67) % w, (i * 103) % h, 8 + (i % 9), 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (style === 'beach' || style === 'desert') {
+        ctx.fillStyle = style === 'beach' ? '#f3cf8a' : '#d6955b';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255,246,214,0.26)';
+        for (let y = 0; y < h; y += 24) ctx.fillRect(0, y, w, 8);
+      } else if (style === 'water') {
+        ctx.fillStyle = '#1ca3c9'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(186,246,255,0.45)'; ctx.lineWidth = 3;
+        for (let y = 12; y < h; y += 26) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 32) ctx.lineTo(x, y + Math.sin(x * .08 + y) * 4);
+          ctx.stroke();
+        }
+      } else if (style === 'snow' || style === 'salt') {
+        ctx.fillStyle = style === 'salt' ? '#e8f4ff' : '#dceefb';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(148,197,235,0.28)';
+        for (let i = 0; i < 80; i++) ctx.fillRect((i * 71) % w, (i * 43) % h, 18, 6);
+      } else if (style === 'jungle') {
+        ctx.fillStyle = '#247a4d'; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 140; i++) {
+          ctx.fillStyle = i % 2 ? '#349e63' : '#1b5e3a';
+          ctx.beginPath(); ctx.arc((i * 61) % w, (i * 89) % h, 10, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        // Plaza / pavimento urbano con baldosas claras
+        ctx.fillStyle = '#737b8c'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2;
+        for (let k = 0; k < 256; k += 32) {
+          ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, k); ctx.lineTo(w, k); ctx.stroke();
+        }
+      }
+    });
+    const isWater = style === 'water' || style === 'salt';
+    const mat = bendMaterial(new T.MeshStandardMaterial({
+      map: tex, roughness: isWater ? .18 : .78, metalness: isWater ? .32 : .04, envMapIntensity: isWater ? 1.35 : .7
+    }));
+    matCache.set(key, mat);
+    return mat;
+  }
+
+  // ---- FLORA REGIONAL ----
+  function placeFlora(g, kind, x, z, scale, variant) {
+    if (kind === 'none') return;
+    const s = scale;
+    if (kind === 'lapacho') {
+      // Tajy / Lapacho paraguayo-argentino cubierto de flores rosadas o amarillas
+      pipe(g, x, 1.15 * s, z, .18 * s, 2.3 * s, 0x6b4f3a);
+      const bloom = variant % 3 === 0 ? 0xfacc15 : 0xf472b6;
+      const bloom2 = variant % 3 === 0 ? 0xfef08a : 0xec4899;
+      ell(g, x, 2.65 * s, z, 1.25 * s, .95 * s, 1.18 * s, bloom);
+      ell(g, x - .55 * s, 2.45 * s, z + .3 * s, .75 * s, .68 * s, .72 * s, bloom2);
+      ell(g, x + .52 * s, 2.55 * s, z - .25 * s, .72 * s, .65 * s, .70 * s, bloom2);
+      // Alfombra de pétalos caídos al pie
+      ell(g, x, .03, z, 1.1 * s, .03, 1.0 * s, bloom);
+    } else if (kind === 'samuhu') {
+      // Palo borracho / Samuhú chaqueño de tronco panzón en forma de botella y flores rosas
+      ell(g, x, 1.05 * s, z, .52 * s, 1.15 * s, .52 * s, 0x7c6f54);
+      pipe(g, x, 2.0 * s, z, .20 * s, 1.1 * s, 0x6b5e46);
+      ell(g, x, 2.85 * s, z, 1.18 * s, .82 * s, 1.12 * s, 0xf472b6);
+      ell(g, x + .45 * s, 2.65 * s, z, .68 * s, .55 * s, .68 * s, 0x4ade80);
+    } else if (kind === 'palm' || kind === 'tallPalm') {
+      const h = (kind === 'tallPalm' ? 5.6 : 3.4) * s;
+      const trunk = pipe(g, x, h * .5, z, .15 * s, h, 0x9c7248);
+      trunk.rotation.z = (x > 0 ? -.07 : .07);
+      const topX = x + (x > 0 ? .22 : -.22) * s;
+      for (let j = 0; j < 6; j++) {
+        const a = j * Math.PI / 3;
+        const leaf = ell(g, topX + Math.cos(a) * .92 * s, h - .08 * s, z + Math.sin(a) * .92 * s, .96 * s, .16 * s, .34 * s, 0x22c55e);
+        leaf.rotation.y = -a;
+        leaf.rotation.z = Math.cos(a) * -.24;
+      }
+      for (const c of [-.14, .14]) ell(g, topX + c, h - .22 * s, z + .1, .13 * s, .13 * s, .13 * s, 0x78350f);
+    } else if (kind === 'snowPine' || kind === 'pine') {
+      const snow = kind === 'snowPine';
+      pipe(g, x, .65 * s, z, .18 * s, 1.3 * s, 0x5c3a21);
+      for (let k = 0; k < 3; k++) {
+        const r = (1.28 - k * .28) * s, y = (1.45 + k * .82) * s;
+        mesh(g, cone12, paint(0x166534), x, y, z).scale.set(r, 1.25 * s, r);
+        if (snow) mesh(g, cone12, paint(0xf1f5f9), x, y + .22 * s, z).scale.set(r * .82, .72 * s, r * .82);
+      }
+    } else if (kind === 'cactus') {
+      pipe(g, x, 1.15 * s, z, .22 * s, 2.3 * s, 0x15803d);
+      ell(g, x, 2.3 * s, z, .22 * s, .22 * s, .22 * s, 0x15803d);
+      for (const side of [-1, 1]) {
+        const y = (.95 + (side > 0 ? .32 : 0)) * s;
+        box(g, x + side * .32 * s, y, z, .46 * s, .22 * s, .22 * s, 0x16a34a);
+        pipe(g, x + side * .52 * s, y + .42 * s, z, .14 * s, .82 * s, 0x16a34a);
+      }
+      ell(g, x, 2.48 * s, z, .12 * s, .09 * s, .12 * s, 0xf43f5e, 'light');
+    } else if (kind === 'vineyard') {
+      // Hilera de viñedo mendocino con postes y racimos
+      for (const dz of [-1.2, 0, 1.2]) {
+        pipe(g, x, .65 * s, z + dz, .07, 1.3 * s, 0x78350f);
+        ell(g, x, 1.05 * s, z + dz, .55 * s, .42 * s, .62 * s, 0x4d7c0f);
+        ell(g, x - Math.sign(x) * .28, .85 * s, z + dz, .16 * s, .20 * s, .16 * s, 0x6b21a8);
+      }
+    } else if (kind === 'jungle') {
+      pipe(g, x, 1.5 * s, z, .24 * s, 3.0 * s, 0x5c4033);
+      ell(g, x, 3.2 * s, z, 1.55 * s, 1.05 * s, 1.45 * s, 0x15803d);
+      ell(g, x - .6 * s, 2.8 * s, z + .4 * s, .95 * s, .75 * s, .95 * s, 0x22c55e);
+      // Flores de orquídea/bromelia tropical
+      ell(g, x - Math.sign(x) * .35, 1.7 * s, z + .2, .22 * s, .18 * s, .22 * s, variant % 2 ? 0xf43f5e : 0xfacc15, 'light');
+    } else if (kind === 'cypress') {
+      pipe(g, x, 1.2 * s, z, .22 * s, 2.4 * s, 0x57534e);
+      ell(g, x, 2.6 * s, z, 1.15 * s, .95 * s, 1.1 * s, 0x4d7c0f);
+      for (const dx of [-.55, .55]) pipe(g, x + dx * s, 1.7 * s, z + .3, .06, 1.4 * s, 0x84cc16);
+    } else {
+      // Topiary / arbusto redondo estilo Mario Circuit + cantero floral
+      pipe(g, x, .74 * s, z, .17 * s, 1.48 * s, 0x8c5b44);
+      ell(g, x, 1.92 * s, z, .84 * s, 1.05 * s, .84 * s, variant % 2 ? 0x22c55e : 0x16a34a);
+      ell(g, x, .12, z + .9 * s, .75 * s, .18, .55 * s, variant % 2 ? 0xf43f5e : 0xfacc15);
+    }
+  }
+
+  // ---- VEHÍCULOS TÍPICOS REGIONALES AL COSTADO DE LA RUTA ----
+  function placeRegionalVehicle(g, kind, x, z, side) {
+    const face = -side;
+    if (kind === 'colectivo' || kind === 'chiva') {
+      const c1 = kind === 'chiva' ? 0xfacc15 : 0xef4444;
+      const c2 = kind === 'chiva' ? 0x2563eb : 0x38bdf8;
+      round(g, x, 1.18, z, 2.35, 1.85, 5.2, .18, c1, 'metal');
+      box(g, x, 1.22, z, 2.39, .42, 5.22, c2);
+      box(g, x + face * 1.19, 1.48, z, .06, .62, 4.4, 0xbae6fd, 'light');
+      for (const dz of [-1.6, 1.6]) pipe(g, x, .38, z + dz, .38, 2.48, 0x1e293b, 'x', 'rubber');
+      if (kind === 'chiva') {
+        // Portaequipajes en el techo lleno de canastos, frutas y banderas
+        box(g, x, 2.22, z, 2.1, .22, 4.2, 0xdc2626);
+        for (const dz of [-1.2, 0, 1.2]) ell(g, x, 2.52, z + dz, .55, .34, .48, dz === 0 ? 0x22c55e : 0xf97316);
+      }
+    } else if (kind === 'tram') {
+      // Tranvía amarillo clásico Lisboa 28 / funicular Valparaíso
+      round(g, x, 1.25, z, 2.15, 2.0, 4.4, .18, 0xfacc15, 'metal');
+      box(g, x, 2.32, z, 1.95, .18, 4.1, 0xf8fafc);
+      pipe(g, x, 2.75, z, .05, .75, 0x475569);
+      box(g, x + face * 1.09, 1.52, z, .06, .68, 3.6, 0xe0f2fe, 'light');
+      for (const dz of [-1.3, 1.3]) pipe(g, x, .32, z + dz, .32, 2.22, 0x334155, 'x', 'metal');
+    } else if (kind === 'cab') {
+      // Taxi amarillo neoyorquino / metropolitano
+      round(g, x, .68, z, 1.92, .68, 3.85, .16, 0xfacc15, 'metal');
+      round(g, x, 1.24, z - .1, 1.66, .56, 2.05, .14, 0xfacc15, 'metal');
+      box(g, x, 1.60, z - .1, .58, .20, .32, 0xffffff, 'light');
+      for (const dz of [-1.15, 1.15]) pipe(g, x, .32, z + dz, .32, 2.0, 0x1e293b, 'x', 'rubber');
+    } else if (kind === 'karumbe' || kind === 'sarchi') {
+      // Karumbé paraguayo / Carreta pintada de Sarchí
+      const bodyC = kind === 'sarchi' ? 0xea580c : 0x92400e;
+      box(g, x, .92, z, 1.85, .72, 2.7, bodyC);
+      if (kind === 'karumbe') round(g, x, 1.72, z, 1.92, .95, 2.6, .22, 0x1e293b);
+      for (const sx of [-.98, .98]) {
+        pipe(g, x + sx, .62, z, .62, .10, kind === 'sarchi' ? 0xef4444 : 0xd97706, 'x');
+        pipe(g, x + sx * 1.03, .62, z, .32, .12, 0xfacc15, 'x', 'light');
+      }
+    } else if (kind === 'steamboat') {
+      // Barco de vapor con rueda de paletas roja del Misisipi
+      round(g, x + side * 3.5, .55, z, 4.2, .95, 8.6, .24, 0xf8fafc);
+      round(g, x + side * 3.5, 1.65, z, 3.6, 1.25, 6.8, .18, 0xffffff);
+      box(g, x + side * 3.5, 1.25, z, 3.8, .16, 7.2, 0xdc2626);
+      for (const dx of [-.8, .8]) pipe(g, x + side * 3.5 + dx, 3.2, z + 1.4, .24, 2.1, 0x1e293b, 'y', 'metal');
+      pipe(g, x + side * 3.5, 1.05, z - 4.5, 1.35, 2.4, 0xdc2626, 'x');
+    } else if (kind === 'cargo' || kind === 'boat') {
+      const big = kind === 'cargo';
+      const bx = x + side * (big ? 5.2 : 2.6);
+      round(g, bx, big ? 1.1 : .55, z, big ? 5.2 : 2.4, big ? 1.9 : .85, big ? 11.5 : 4.8, .22, big ? 0x1e3a8a : 0xef4444, 'metal');
+      if (big) {
+        const cols = [0xdc2626, 0x16a34a, 0xf59e0b, 0x0284c7];
+        for (let row = 0; row < 2; row++) for (let c = -1; c <= 1; c++) {
+          box(g, bx, 2.55 + row * 1.05, z + c * 3.1, 4.2, .98, 2.85, cols[(row * 3 + c + 4) % 4], 'metal');
+        }
+        box(g, bx, 3.8, z - 4.2, 4.0, 2.4, 2.1, 0xf8fafc);
+      } else {
+        box(g, bx, 1.35, z - .4, 1.6, .95, 1.8, 0xffffff);
+      }
+    } else if (kind === 'train') {
+      // Locomotora y vagón del Expreso Transiberiano
+      round(g, x, 1.35, z, 2.45, 2.15, 7.6, .20, 0xb91c1c, 'metal');
+      box(g, x, 1.45, z, 2.50, .38, 7.64, 0xfacc15);
+      pipe(g, x, 2.75, z + 2.4, .32, .85, 0x1e293b, 'y', 'metal');
+      ell(g, x, 3.45, z + 2.1, .58, .42, .68, 0xf1f5f9);
+      ell(g, x, 1.45, z + 3.85, .42, .42, .12, 0xfef08a, 'light');
+    } else {
+      // Camper / furgoneta rutera o mototaxi
+      round(g, x, .95, z, 1.95, 1.55, 3.7, .18, 0x06b6d4, 'metal');
+      round(g, x, 1.32, z, 1.98, .68, 3.5, .12, 0xfef3c7);
+      for (const dz of [-1.1, 1.1]) pipe(g, x, .32, z + dz, .32, 2.04, 0x1e293b, 'x', 'rubber');
+    }
+  }
+
+  // ---- ARQUITECTURA REGIONAL ----
+  function placeBuilding(g, style, x, z, side, r, b, prof) {
+    const face = -side;
+    if (style === 'colonial' || style === 'azulejo' || style === 'french') {
+      const h = 3.8 + r() * 2.4, w = 4.4, d = 7.6;
+      const palette = style === 'azulejo' ? [0x2563eb, 0xfacc15, 0xf8fafc] :
+        style === 'french' ? [0xa855f7, 0x10b981, 0xf59e0b] :
+        [0xfde68a, 0xfca5a5, 0x93c5fd, 0xfdba74, 0xa7f3d0];
+      const wallC = palette[Math.floor(r() * palette.length)];
+      round(g, x, h * .5, z, w, h, d, .16, wallC);
+      // Tejado colonial de tejas terracota
+      const roof = box(g, x, h + .22, z, w + .55, .36, d + .45, style === 'azulejo' ? 0xdc2626 : 0xb45309);
+      roof.rotation.z = side * .06;
+      // Arcadas / balcones y ventanas con flores
+      const frontX = x + face * (w * .5 + .04);
+      for (const dz of [-2.2, 0, 2.2]) {
+        box(g, frontX, 1.25, z + dz, .14, 2.0, 1.35, 0x451a03);
+        if (h > 4.2) {
+          box(g, frontX + face * .26, 2.85, z + dz, .56, .12, 1.55, style === 'french' ? 0x1e293b : 0x78350f);
+          box(g, frontX, 3.45, z + dz, .12, 1.15, 1.05, 0xfef3c7, !b.daylight ? 'light' : undefined);
+          ell(g, frontX + face * .42, 3.05, z + dz, .22, .22, .52, 0xec4899); // buganvilias / flores en balcón
+        }
+      }
+    } else if (style === 'cerro') {
+      // Casitas multicolores apiladas en cerro (Valparaíso, La Paz, Medellín, Favelas Río)
+      const cols = [0xef4444, 0xfacc15, 0x3b82f6, 0xec4899, 0x22c55e, 0xf97316];
+      for (let tier = 0; tier < 3; tier++) {
+        const cx = x + side * (tier * 2.4), cy = 1.2 + tier * 1.95, cz = z + (tier - 1) * .9;
+        box(g, cx, cy * .5, cz, 2.8, cy, 3.4, 0x78716c);
+        round(g, cx, cy + 1.1, cz, 2.6, 2.1, 3.1, .10, cols[(tier + Math.floor(r() * 6)) % 6]);
+        box(g, cx, cy + 2.25, cz, 2.9, .18, 3.35, 0x94a3b8, 'metal');
+        for (const dz of [-.8, .8]) box(g, cx + face * 1.32, cy + 1.25, cz + dz, .08, .62, .68, 0xfef08a, 'light');
+      }
+    } else if (style === 'alpine') {
+      // Chalet alpino de piedra y troncos con techo a dos aguas pronunciado
+      box(g, x, .65, z, 4.4, 1.3, 6.4, 0x64748b);
+      round(g, x, 2.3, z, 4.1, 2.1, 6.0, .14, 0x92400e);
+      const roof = mesh(g, cone4, paint(prof?.ground === 'snow' ? 0xf8fafc : 0x7f1d1d), x, 4.4, z);
+      roof.scale.set(3.6, 2.2, 4.8); roof.rotation.y = Math.PI * .25;
+      for (const dz of [-1.6, 1.6]) box(g, x + face * 2.08, 2.2, z + dz, .08, .85, .95, 0xffedd5, 'light');
+    } else if (style === 'inca') {
+      // Terrazas / muros escalonados de piedra inca o maya
+      for (let step = 0; step < 3; step++) {
+        box(g, x + side * step * 1.5, .65 + step * .95, z, 3.6, 1.3, 7.6 - step * 1.1, 0x78716c);
+        box(g, x + side * step * 1.5, 1.34 + step * .95, z, 3.65, .14, 7.62 - step * 1.1, 0x4ead4b);
+      }
+    } else if (style === 'stadium') {
+      // Tribuna grande de estadio con techo voladizo e hinchas
+      placeCrowdTribune(g, x - side * .9, z, side, prof.fan, 8.6);
+      box(g, x + side * .6, 4.5, z, 4.6, .28, 9.0, prof.curb[0], 'metal');
+    } else if (style === 'kremlin') {
+      // Muralla roja del Kremlin con almenas y torre con estrella roja
+      box(g, x, 1.85, z, 2.2, 3.7, 8.6, 0xb91c1c);
+      for (let m = -3; m <= 3; m++) box(g, x + face * .95, 3.95, z + m * 1.2, .35, .58, .65, 0xb91c1c);
+      if (r() > .4) {
+        box(g, x, 5.2, z, 2.4, 3.1, 2.4, 0x991b1b);
+        mesh(g, cone4, paint(0x15803d, 'metal'), x, 7.7, z).scale.set(1.5, 2.4, 1.5);
+        ell(g, x, 9.1, z, .32, .32, .14, 0xef4444, 'light');
+      }
+    } else if (style === 'ranch' || style === 'port') {
+      if (style === 'ranch') {
+        // Granero rojo / estancia con molino de viento
+        round(g, x, 1.75, z, 4.2, 3.2, 5.6, .14, 0xb91c1c);
+        box(g, x + face * 2.12, 1.4, z, .08, 1.9, 2.1, 0xfef3c7);
+        pipe(g, x + side * 2.2, 2.8, z + 3.2, .18, 5.6, 0x94a3b8, 'y', 'metal');
+        pipe(g, x + side * 2.2 + face * .25, 5.4, z + 3.2, .95, .08, 0xe2e8f0, 'z', 'metal');
+      } else {
+        // Contenedores portuarios apilados y grúa amarilla
+        const cols = [0xdc2626, 0x2563eb, 0x16a34a, 0xd97706];
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+          box(g, x, .95 + rIdx * 1.85, z, 2.8, 1.78, 6.8, cols[(rIdx + Math.floor(r() * 4)) % 4], 'metal');
+        }
+      }
+    } else {
+      // Modern / Neon / Metrópolis (rascacielos acristalados o casinos neón)
+      const neon = style === 'neon' || !b.daylight;
+      const h = style === 'neon' ? 9 + r() * 7 : 8 + r() * 11;
+      const bodyC = neon ? [0x312e81, 0x4c1d95, 0x1e3a8a][Math.floor(r() * 3)] : [0x64748b, 0x94a3b8, 0xc2785c][Math.floor(r() * 3)];
+      round(g, x, h * .5, z, 4.8, h, 6.8, .22, bodyC, 'metal');
+      const frontX = x + face * 2.43;
+      for (let row = 1.4; row < h - 1.1; row += 1.65) {
+        for (let c = -2.1; c <= 2.1; c += 1.4) {
+          const lit = !neon || r() > .22;
+          box(g, frontX, row, z + c, .08, .85, .88, neon ? (lit ? (r() > .35 ? 0xfef08a : prof.curb[0]) : 0x1e1b4b) : 0xbae6fd,
+            neon && lit ? 'light' : 'metal');
+        }
+      }
+      if (style === 'neon') {
+        box(g, frontX + face * .15, 4.6, z, .22, 1.5, 4.8, 0xec4899, 'light');
+      }
+    }
+  }
+
+  // ---- TRIBUNAS ESTILO MARIO KART WII CON HINCHADA ----
+  function placeCrowdTribune(g, x, z, side, fanColors, length = 7.4) {
+    const [c1, c2] = fanColors;
+    const face = -side;
+    for (let step = 0; step < 3; step++) {
+      const sx = x + side * step * .72, sy = .34 + step * .52;
+      box(g, sx, sy * .5, z, .74, sy, length, 0x475569);
+      box(g, sx, sy + .06, z, .70, .12, length + .04, step % 2 ? c1 : c2);
+      // Espectadores sentados/parados con camisetas del país
+      for (let fz = -length * .42; fz <= length * .42; fz += 1.15) {
+        const jersey = ((Math.round(fz * 2) + step) % 2 === 0) ? c1 : c2;
+        ell(g, sx, sy + .38, z + fz, .22, .28, .20, jersey);
+        ell(g, sx, sy + .74, z + fz, .15, .16, .15, 0xe6b89c);
+        // Brazos en alto o banderín
+        box(g, sx + face * .12, sy + .68, z + fz + .16, .08, .36, .08, jersey);
+      }
+    }
+    // Banderas flameando arriba de la tribuna
+    for (const fz of [-length * .44, 0, length * .44]) {
+      pipe(g, x + side * 1.6, 2.45, z + fz, .055, 2.2, 0xf8fafc);
+      box(g, x + side * 1.6 + face * .42, 3.25, z + fz, .82, .48, .05, c1, 'light');
+      box(g, x + side * 1.6 + face * .42, 3.25, z + fz + .03, .82, .16, .03, c2, 'light');
+    }
+  }
+
+  // ---- PUESTOS DE COMIDA Y ARTESANÍA REGIONAL ----
+  function placeRegionalStall(g, x, z, side, colors, label) {
+    const [c1, c2] = colors;
+    const face = -side;
+    shadow(g, x, z, 4.4, 4.6);
+    round(g, x, .78, z, 3.2, 1.15, 3.6, .14, 0xfef3c7);
+    round(g, x + face * 1.56, .72, z, .16, .88, 3.2, .08, c1);
+    for (const dz of [-1.55, 1.55]) pipe(g, x + face * 1.35, 1.85, z + dz, .09, 1.65, 0xd97706);
+    for (let j = 0; j < 7; j++) {
+      const stripe = box(g, x, 2.68, z + (j - 3) * .54, 3.7, .15, .53, j % 2 ? c1 : c2);
+      stripe.rotation.z = side * .17;
+    }
+    sign(g, label, x + face * 1.86, 2.42, z, 3.25, .62, 0xfffbeb, 0x1e293b, face * Math.PI / 2);
+  }
+
+  // ---- PÓRTICOS AÉREOS DE SUB-ZONA ESTILO MARIO KART WII ----
+  function placeSectorGantry(g, z, title, curb, style) {
+    const [c1, c2] = curb;
+    for (const side of [-1, 1]) {
+      round(g, side * 6.55, 3.45, z, .62, 6.9, .74, .14, style === 'colonial' || style === 'inca' ? 0xd97706 : c1, 'metal');
+      box(g, side * 6.55, .20, z, 1.05, .40, 1.15, c2);
+      // Banderín superior
+      pipe(g, side * 6.55, 7.35, z, .05, .95, 0xf8fafc);
+      box(g, side * 6.1, 7.60, z, .84, .46, .05, c1);
+    }
+    round(g, 0, 6.55, z, 13.7, .52, .56, .16, 0x1e293b, 'metal');
+    // Franja ajedrezada de circuito Mario Kart Wii
+    for (let k = -8; k <= 8; k++) {
+      box(g, k * .72, 6.94, z + .26, .70, .22, .08, (k + 10) % 2 ? 0xf8fafc : 0x111827);
+    }
+    round(g, 0, 5.84, z, 8.6, .96, .42, .16, c1);
+    sign(g, title.toUpperCase(), 0, 5.84, z + .24, 8.2, .84, 0xfffbeb, 0x172554);
+  }
+
+  // ---- 51 MONUMENTOS 3D ICÓNICOS (UNO POR CIUDAD) ----
+  function placeMonument(g, id, side, z, prof) {
+    const x = side * 12.6, face = -side;
+    if (id === 'faroUshuaia' || id === 'costaVerdeLima' || id === 'cargueroAtlantico') {
+      // Faro Les Éclaireurs (rojo-blanco-rojo) o Faro de la Marina (azul-blanco) sobre islote rocoso
+      ell(g, x, .45, z, 3.6, .95, 3.4, 0x475569);
+      const stripeC = id === 'costaVerdeLima' ? 0x1d4ed8 : 0xdc2626;
+      for (let k = 0; k < 4; k++) {
+        pipe(g, x, 1.3 + k * 1.35, z, 1.15 - k * .13, 1.36, k % 2 ? 0xffffff : stripeC);
+      }
+      pipe(g, x, 6.8, z, .72, .85, 0xfef08a, 'y', 'light');
+      mesh(g, cone12, paint(stripeC), x, 7.6, z).scale.set(.88, .85, .88);
+    } else if (id === 'glaciarMoreno') {
+      // Muralla quebrada azul-turquesa gigante del Glaciar Perito Moreno
+      for (let k = -2; k <= 2; k++) {
+        const h = 7.5 + Math.abs(k % 2) * 2.6;
+        mesh(g, cone6, paint(k % 2 ? 0x7dd3fc : 0xe0f2fe, 'metal'), x + side * 1.5, h * .5, z + k * 2.6)
+          .scale.set(2.8, h, 2.4);
+      }
+    } else if (id === 'fitzRoy' || id === 'cerroLaSilla' || id === 'volcanArenal') {
+      // Agujas del Fitz Roy / Doble pico Cerro de la Silla / Volcán Arenal con lava
+      const bx = x + side * 4.5;
+      if (id === 'volcanArenal') {
+        mesh(g, cone12, paint(0x44403c), bx, 6.2, z).scale.set(7.5, 12.4, 7.5);
+        ell(g, bx, 12.3, z, 1.4, .55, 1.4, 0xff5500, 'light');
+        box(g, bx + face * 2.8, 7.4, z, .35, 6.5, .45, 0xff6b00, 'light').rotation.z = side * .45;
+        for (let p = 0; p < 3; p++) ell(g, bx + p * .9, 13.4 + p * .8, z, 1.6 + p * .5, .75, 1.4, 0xd6d3d1);
+      } else if (id === 'cerroLaSilla') {
+        mesh(g, cone6, paint(0x57534e), bx, 5.5, z - 2.6).scale.set(5.4, 11.2, 4.8);
+        mesh(g, cone6, paint(0x57534e), bx, 5.1, z + 2.6).scale.set(5.0, 10.2, 4.8);
+        box(g, bx, 3.8, z, 4.2, 6.2, 3.6, 0x44403c);
+      } else {
+        for (const [dz, h] of [[-2.8, 10.5], [0, 13.8], [2.8, 9.6]]) {
+          mesh(g, cone4, paint(0x94a3b8), bx, h * .5, z + dz).scale.set(2.4, h, 2.4);
+        }
+      }
+    } else if (id === 'obeliscoBA' || id === 'angelReforma' || id === 'salvadorMundo' || id === 'mitadDelMundo') {
+      // Obelisco porteño / Ángel de la Independencia / Salvador del Mundo / Mitad del Mundo
+      box(g, x, .45, z, 4.2, .9, 4.2, 0x64748b);
+      if (id === 'obeliscoBA') {
+        box(g, x, 5.6, z, 1.45, 9.8, 1.45, 0xf8fafc);
+        const tip = mesh(g, cone4, paint(0xf1f5f9), x, 11.2, z);
+        tip.scale.set(1.04, 1.5, 1.04); tip.rotation.y = Math.PI * .25;
+      } else if (id === 'angelReforma') {
+        pipe(g, x, 4.8, z, .58, 8.2, 0xe7e5e4);
+        ell(g, x, 9.5, z, .46, .75, .42, 0xfacc15, 'light');
+        for (const s of [-1, 1]) ell(g, x, 9.7, z + s * .48, .18, .55, .44, 0xfde047, 'light');
+      } else if (id === 'mitadDelMundo') {
+        box(g, x, 3.2, z, 2.8, 5.6, 2.8, 0xa8a29e);
+        ell(g, x, 6.8, z, 1.15, 1.15, 1.15, 0xfacc15, 'metal');
+        sign(g, '0° 00’ 00”', x + face * 1.45, 3.8, z, 2.3, .65, 0xfacc15, 0x1e293b, face * Math.PI / 2);
+      } else {
+        box(g, x, 3.4, z, 1.9, 5.8, 1.9, 0xf8fafc);
+        ell(g, x, 6.9, z, 1.05, 1.05, 1.05, 0x2563eb, 'metal');
+        pipe(g, x, 8.3, z, .28, .95, 0xffffff, 'y', 'light');
+      }
+    } else if (id === 'monumentoBandera') {
+      // Torre proa del Monumento a la Bandera en Rosario
+      box(g, x, 1.2, z, 4.6, 2.4, 7.2, 0xe7e5e4);
+      box(g, x, 5.4, z + 1.2, 1.9, 7.8, 2.6, 0xf5f5f4);
+      pipe(g, x + face * 2.2, 4.5, z - 2.2, .08, 7.8, 0xf8fafc);
+      box(g, x + face * 2.2, 7.6, z - 1.2, .08, 1.1, 1.9, 0x38bdf8, 'light');
+    } else if (id === 'palacioLopez') {
+      // Palacio de los López rosado/blanco con torre central y bandera paraguaya
+      round(g, x + side * 1.2, 1.8, z, 4.6, 3.4, 9.4, .14, 0xfce7f3);
+      round(g, x + side * .8, 4.4, z, 2.8, 2.6, 2.8, .12, 0xfbcfe8);
+      for (let dz = -3.6; dz <= 3.6; dz += 1.8) pipe(g, x + face * 1.1, 1.7, z + dz, .18, 3.2, 0xffffff);
+      pipe(g, x + side * .8, 6.6, z, .06, 2.0, 0xf8fafc);
+      box(g, x + side * .8, 7.3, z + .55, .06, .66, 1.05, 0xef4444, 'light');
+    } else if (id === 'puenteAmistad' || id === 'arcoAntigua' || id === 'ponteLisboa' || id === 'puentePaulista' || id === 'puenteMaracaibo') {
+      // Grandes puentes y arcos que cruzan POR ENCIMA de toda la pista
+      if (id === 'arcoAntigua') {
+        for (const s of [-1, 1]) box(g, s * 6.8, 2.8, z, 2.1, 5.6, 2.4, 0xf59e0b);
+        box(g, 0, 5.4, z, 15.6, 1.65, 2.2, 0xf59e0b);
+        box(g, 0, 6.8, z, 3.4, 1.4, 1.8, 0xfef3c7);
+        ell(g, 0, 6.8, z + .95, .52, .52, .08, 0xffffff, 'light');
+      } else if (id === 'puentePaulista') {
+        // Mástil en X gigante del Puente Octávio Frias de Oliveira
+        for (const s of [-1, 1]) {
+          const leg = box(g, s * 4.2, 5.8, z, .75, 12.6, .85, 0xfacc15, 'metal');
+          leg.rotation.z = s * .36;
+        }
+        box(g, 0, 6.8, z, 5.2, .65, 1.1, 0xfef08a, 'light');
+      } else {
+        const bridgeC = id === 'ponteLisboa' ? 0xdc2626 : id === 'puenteAmistad' ? 0xfacc15 : 0x38bdf8;
+        const archMesh = mesh(g, halfArch, paint(bridgeC, 'metal'), 0, 2.2, z);
+        archMesh.scale.set(7.6, 5.6, 1.4);
+        for (const s of [-1, 1]) box(g, s * 7.5, 4.2, z, 1.1, 8.4, 1.2, bridgeC, 'metal');
+      }
+    } else if (id === 'cataratasArcoiris') {
+      // Cortinas de agua de Iguazú a ambos lados + Gran Arcoíris 3D cruzando el cielo
+      for (let c = -1; c <= 1; c++) {
+        box(g, x, 3.2, z + c * 2.8, 1.8, 6.4, 2.3, 0x7dd3fc, 'light');
+        ell(g, x + face * 1.1, .35, z + c * 2.8, 1.6, .55, 1.8, 0xffffff, 'light');
+      }
+      const rCols = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xa855f7];
+      for (const [k, rc] of rCols.entries()) {
+        const rb = mesh(g, halfArch, paint(rc, 'light'), 0, 1.8, z);
+        rb.scale.set(9.2 - k * .28, 6.8 - k * .24, .35);
+      }
+    } else if (id === 'cristoCorcovado' || id === 'cristoPicacho') {
+      // Cerro verde alto coronado por el Cristo con brazos abiertos
+      const bx = x + side * 3.5;
+      mesh(g, cone12, paint(0x15803d), bx, 4.2, z).scale.set(5.2, 8.4, 5.2);
+      box(g, bx, 8.8, z, 1.4, 1.2, 1.4, 0x94a3b8);
+      box(g, bx, 10.6, z, .78, 2.6, .62, 0xf8fafc, 'light');
+      box(g, bx, 11.3, z, 2.65, .36, .42, 0xf8fafc, 'light');
+      ell(g, bx, 12.15, z, .28, .34, .28, 0xf8fafc, 'light');
+    } else if (id === 'salarUyuni') {
+      // Hotel de bloques blancos de sal + fila de mástiles con banderas del mundo
+      round(g, x, 1.4, z, 4.4, 2.6, 6.2, .12, 0xf8fafc);
+      sign(g, 'HOTEL DE SAL', x + face * 2.25, 2.0, z, 3.8, .62, 0x1e3a8a, 0xe0f2fe, face * Math.PI / 2);
+      const bCols = [0xef4444, 0xfacc15, 0x16a34a, 0x2563eb, 0xec4899];
+      for (let f = -2; f <= 2; f++) {
+        pipe(g, x + face * 3.2, 1.6, z + f * 1.3, .05, 3.2, 0xe2e8f0);
+        box(g, x + face * 3.2, 2.8, z + f * 1.3 + .42, .05, .52, .82, bCols[f + 2], 'light');
+      }
+    } else if (id === 'machuPicchu' || id === 'piramideMaya') {
+      // Pirámide escalonada de Chichén Itzá o ciudadela escalonada de Machu Picchu
+      const bx = x + side * 2.6;
+      for (let step = 0; step < 5; step++) {
+        const w = 7.4 - step * 1.25;
+        box(g, bx, .7 + step * 1.25, z, w, 1.25, w, id === 'piramideMaya' ? 0xd6ccc2 : 0x78716c);
+      }
+      box(g, bx, 7.1, z, 1.9, 1.3, 1.9, id === 'piramideMaya' ? 0xe7e5e4 : 0xa8a29e);
+    } else if (id === 'laPerlaGuayaquil' || id === 'vegasStrip' || id === 'autodromoRebusque') {
+      // Rueda moscovita gigante iluminada (+ Pirámide láser en Las Vegas)
+      const wheel = mesh(g, torus, paint(0xec4899, 'light'), x, 5.8, z);
+      wheel.scale.set(3.8, 3.8, 1.2); wheel.rotation.y = Math.PI / 2;
+      for (const dz of [-1.8, 1.8]) pipe(g, x, 3.0, z + dz, .18, 6.2, 0x94a3b8, 'y', 'metal').rotation.x = dz > 0 ? -.28 : .28;
+      if (id === 'vegasStrip') {
+        const pyr = mesh(g, cone4, paint(0x18181b, 'metal'), x + side * 4.5, 3.5, z - 6);
+        pyr.scale.set(4.8, 7.0, 4.8); pyr.rotation.y = Math.PI * .25;
+        pipe(g, x + side * 4.5, 10.5, z - 6, .32, 11.0, 0x38bdf8, 'y', 'light');
+      }
+    } else if (id === 'murallaCartagena') {
+      // Muralla española con garita colonial y cañones apuntando al mar
+      box(g, x, 1.6, z, 3.4, 3.2, 9.2, 0xd6bb92);
+      pipe(g, x + face * 1.7, 3.4, z - 3.6, .65, 1.9, 0xfef3c7);
+      mesh(g, cone12, paint(0xb45309), x + face * 1.7, 4.6, z - 3.6).scale.set(.75, .7, .75);
+      for (const dz of [-1.2, 1.8]) pipe(g, x + face * 2.1, 3.35, z + dz, .22, 1.4, 0x1f2937, 'x', 'metal');
+    } else if (id === 'esclusaPanama') {
+      // Compuertas de hormigón del Canal de Panamá + grúa pórtico azul
+      box(g, x - side * 2.4, 1.6, z, 2.2, 3.2, 9.6, 0x94a3b8);
+      placeRegionalVehicle(g, 'cargo', x, z, side);
+    } else if (id === 'arbolesManagua') {
+      // Árboles de la Vida metálicos luminosos en espiral
+      const cols = [0xfacc15, 0xec4899, 0x06b6d4];
+      for (const [k, dz] of [-3.2, 0, 3.2].entries()) {
+        pipe(g, x - side * 2.2, 2.8, z + dz, .22, 5.6, cols[k], 'y', 'light');
+        const crown = mesh(g, torus, paint(cols[k], 'light'), x - side * 2.2, 5.8, z + dz);
+        crown.scale.set(1.6, 1.6, 1); crown.rotation.y = Math.PI / 2;
+      }
+    } else if (id === 'dinerRuta66') {
+      // Diner retro cromado + Cadillacs clavados de punta
+      round(g, x, 1.4, z - 1.5, 3.8, 2.4, 5.4, .22, 0xe2e8f0, 'metal');
+      box(g, x, 2.75, z - 1.5, 4.0, .35, 5.6, 0xec4899, 'light');
+      sign(g, 'ROUTE 66 DINER', x + face * 2.0, 3.35, z - 1.5, 4.2, .75, 0xfef08a, 0xbe123c, face * Math.PI / 2);
+      for (let c = 0; c < 3; c++) {
+        const car = box(g, x - side * 1.4, 1.4, z + 2.8 + c * 1.3, .95, 2.6, .65, [0x06b6d4, 0xf43f5e, 0xfacc15][c], 'metal');
+        car.rotation.z = side * -.36;
+      }
+    } else if (id === 'hollywoodHills') {
+      // Colina verde con cartel gigante HOLLYWOOD y reflectores al cielo
+      const bx = x + side * 3.5;
+      ell(g, bx, 2.4, z, 5.2, 4.6, 8.8, 0x65a30d);
+      sign(g, 'HOLLYWOOD', bx + face * 3.6, 4.9, z, 7.6, 1.45, 0xffffff, 0x3f6212, face * Math.PI / 2);
+      pipe(g, x - side * 2.5, 5.2, z + 2.5, .28, 10.4, 0xfef08a, 'y', 'light').rotation.z = side * -.25;
+    } else if (id === 'manhattanNYC') {
+      // Estatua de la Libertad verde menta + rascacielos Empire State
+      box(g, x, 1.8, z - 2.2, 2.6, 3.6, 2.6, 0xa8a29e);
+      pipe(g, x, 5.2, z - 2.2, .68, 3.4, 0x6ee7b7);
+      ell(g, x, 7.2, z - 2.2, .48, .54, .48, 0x6ee7b7);
+      pipe(g, x + face * .45, 8.1, z - 1.7, .14, 1.5, 0x6ee7b7);
+      ell(g, x + face * .45, 9.0, z - 1.7, .26, .36, .26, 0xfacc15, 'light');
+    } else if (id === 'puertaAlcala') {
+      // Puerta de Alcalá de granito con arcos en el lateral / centro
+      box(g, x, 2.8, z, 2.4, 5.6, 8.4, 0xe7e5e4);
+      box(g, x, 6.2, z, 2.2, 1.4, 4.2, 0xd6d3d1);
+      for (const dz of [-2.4, 0, 2.4]) box(g, x + face * 1.22, 1.8, z + dz, .15, 3.1, 1.4, 0x334155);
+    } else if (id === 'sagradaFamilia') {
+      // Torres orgánicas aguja de la Sagrada Familia coronadas de mosaicos
+      box(g, x, 2.4, z, 3.8, 4.8, 6.6, 0xd6c7b2);
+      for (const dz of [-2.1, -.7, .7, 2.1]) {
+        const h = dz === -.7 || dz === .7 ? 10.6 : 8.8;
+        mesh(g, cone12, paint(0xcbd5e1 === 0 ? 0xd6c7b2 : 0xc2b29b), x, h * .5 + 2.2, z + dz).scale.set(.68, h, .68);
+        ell(g, x, h + 2.3, z + dz, .28, .28, .28, 0xfacc15, 'light');
+      }
+    } else if (id === 'eiffelSanBasilio') {
+      // Catedral de San Basilio con cúpulas cebolla multicolores + Torre Eiffel del otro lado
+      if (side > 0) {
+        box(g, x, 2.2, z, 4.4, 4.4, 5.8, 0xdc2626);
+        const domes = [[0, 6.6, 0, 1.25, 0xfacc15], [-1.3, 5.2, -1.5, .95, 0x2563eb], [1.3, 5.2, -1.5, .95, 0x16a34a],
+                       [-1.3, 5.2, 1.5, .95, 0xec4899], [1.3, 5.2, 1.5, .95, 0x06b6d4]];
+        for (const [dx, dy, dz, r, col] of domes) {
+          pipe(g, x + dx, dy - 1.0, z + dz, r * .55, 1.6, 0xf8fafc);
+          ell(g, x + dx, dy, z + dz, r, r * 1.15, r, col, 'metal');
+          mesh(g, cone12, paint(col, 'light'), x + dx, dy + r * 1.2, z + dz).scale.set(r * .45, r * .9, r * .45);
+        }
+      } else {
+        // Torre Eiffel nevada
+        const ef1 = mesh(g, cone4, paint(0x92400e, 'metal'), x, 3.2, z);
+        ef1.scale.set(3.2, 6.4, 3.2); ef1.rotation.y = Math.PI * .25;
+        const ef2 = mesh(g, cone4, paint(0xb45309, 'metal'), x, 8.2, z);
+        ef2.scale.set(1.3, 6.2, 1.3); ef2.rotation.y = Math.PI * .25;
+        box(g, x, 4.2, z, 3.4, .35, 3.4, 0xfef08a, 'light');
+      }
+    } else if (id === 'ramblaMvd') {
+      // Letras blancas gigantes MONTEVIDEO + Palacio Salvo
+      sign(g, 'MONTEVIDEO', x - side * 1.6, 1.65, z, 7.2, 1.55, 0x1e3a8a, 0xffffff, face * Math.PI / 2);
+      round(g, x + side * 2.2, 4.2, z - 3, 3.4, 8.4, 3.4, .18, 0xd6d3d1);
+      ell(g, x + side * 2.2, 8.9, z - 3, 1.2, 1.4, 1.2, 0xfacc15, 'light');
+    } else {
+      // Monumento regional compuesto (arco histórico + estatua dorada / teleférico / torre)
+      round(g, x, 1.6, z, 3.8, 3.2, 4.4, .16, prof.curb[0]);
+      pipe(g, x, 4.4, z, .72, 2.8, 0xf8fafc);
+      ell(g, x, 6.3, z, .75, .95, .75, 0xfacc15, 'metal');
+      sign(g, (prof.subzones?.[2] || 'MONUMENTO').slice(0, 18).toUpperCase(), x + face * 1.96, 2.2, z, 3.8, .65, 0xfffbeb, 0x1e293b, face * Math.PI / 2);
+    }
+  }
+
+  // ---- CABLES Y CABINAS AÉREAS DE TELEFÉRICO / METROCABLE / TELESILLA ----
+  function placeCableCarSpan(g, z, curb) {
+    for (const side of [-1, 1]) pipe(g, side * 11.5, 4.8, z, .24, 9.6, 0x475569, 'y', 'metal');
+    pipe(g, 0, 9.4, z, .045, 23.2, 0x334155, 'x', 'metal');
+    for (const [k, cx] of [-4.2, 3.6].entries()) {
+      pipe(g, cx, 8.7, z, .04, 1.3, 0x64748b);
+      round(g, cx, 7.65, z, 1.45, 1.35, 1.35, .16, k === 0 ? curb[0] : 0xfacc15, 'metal');
+      box(g, cx, 7.75, z + .69, 1.15, .58, .05, 0xbae6fd, 'light');
+    }
+  }
+
+  // ---- GLOBOS AEROSTÁTICOS ESTILO MARIO KART WII EN EL CIELO ----
+  function placeHotAirBalloon(g, x, y, z, colors) {
+    const [c1, c2] = colors;
+    ell(g, x, y, z, 1.65, 2.15, 1.65, c1);
+    ell(g, x, y, z, 1.70, .62, 1.70, c2, 'light');
+    box(g, x, y - 2.65, z, .68, .52, .68, 0x92400e);
+  }
+
+  // ---- GENERADOR DE 12 SEGMENTOS DISTINTOS POR CIUDAD (4 SUB-ZONAS × 3 BLOQUES) ----
+  function buildStageSegments(stageIdx, district, worldOffset, trackLane, rowLength) {
+    const isWorld = district.index !== undefined;
+    const prof = isWorld ? (district.cityProfile || WORLD_CITY_PROFILES[district.index] || WORLD_CITY_PROFILES[0]) :
+      (ARCADE_PROFILES[stageIdx] || ARCADE_PROFILES[4]);
+    const roadMat = roadMaterial(prof.road);
+    const groundMat = groundMaterial(prof.ground, district.terrain || 0x4ead4b);
+    const [curbA, curbB] = prof.curb;
+    const night = !district.daylight;
+    const segments12 = [];
+
+    for (let seg = 0; seg < 12; seg++) {
+      const zone = Math.floor(seg / 3); // 0: Entrada/Plaza, 1: Mercado/Barrio, 2: Monumento/Puente, 3: Naturaleza/Fauna/Tribunas
+      const sub = seg % 3;
+      const g = new T.Group();
+      const r = rng(4201 + stageIdx * 577 + seg * 193);
+
+      // 1) Terreno exterior texturizado + Calzada texturizada Mario Kart Wii
+      const ground = mesh(g, groundPlane, groundMat, 0, -.32, 0);
+      ground.rotation.x = -Math.PI / 2; ground.scale.set(92, rowLength + .08, 1);
+
+      // Vereda / banquina regional
+      for (const side of [-1, 1]) {
+        const shoulderC = prof.ground === 'beach' ? 0xfde68a : prof.ground === 'snow' ? 0xe2e8f0 :
+          prof.ground === 'water' ? 0x94a3b8 : 0x9ca3af;
+        box(g, side * 7.25, -.16, 0, 2.4, .28, rowLength + .04, shoulderC);
+      }
+
+      // Calzada principal con textura procedural Wii
+      const road = mesh(g, groundPlane, roadMat, 0, .004, 0);
+      road.rotation.x = -Math.PI / 2; road.scale.set(11.6, rowLength + .05, 1);
+      box(g, 0, -.20, 0, 11.7, .38, rowLength + .04, 0x334155);
+
+      // Pianos (curbs) tridimensionales estilo Mario Kart Wii con colores del país
+      const curbCount = 12, curbStride = rowLength / curbCount;
+      for (let k = 0; k < curbCount; k++) {
+        const cz = -rowLength / 2 + (k + .5) * curbStride;
+        const cCol = (k + seg) % 2 === 0 ? curbA : curbB;
+        for (const side of [-1, 1]) {
+          box(g, side * 5.96, .048, cz, .56, .11, curbStride - .03, cCol, night ? 'metal' : undefined);
+        }
+      }
+
+      // Nubes esponjosas de día estilo Mario Kart Wii
+      if (!night && seg % 2 === 0) {
+        const cx = (seg % 4 < 2 ? -1 : 1) * (12 + r() * 10), cy = 11.5 + r() * 3.5, cz = (r() - .5) * 16;
+        ell(g, cx, cy, cz, 3.1, .75, 1.3, 0xffffff);
+        ell(g, cx - .9, cy + .55, cz, 1.2, .95, 1.1, 0xffffff);
+        ell(g, cx + .8, cy + .48, cz, 1.35, .88, 1.1, 0xffffff);
+      }
+
+      // 2) Composición específica por SUB-ZONA para eliminar cualquier monotonía
+      if (zone === 0) {
+        // SUB-ZONA 0: Centro / Bienvenida / Avenida Típica
+        if (sub === 0) {
+          placeSectorGantry(g, -4, prof.subzones[0], prof.curb, prof.arch);
+          for (const side of [-1, 1]) {
+            placeCrowdTribune(g, side * 9.8, 6, side, prof.fan, 8.2);
+            placeFlora(g, prof.flora, side * 8.6, -9, 1.05, seg);
+          }
+        } else if (sub === 1) {
+          for (const side of [-1, 1]) {
+            placeBuilding(g, prof.arch, side * 11.8, -6, side, r, district, prof);
+            if (side === 1) placeRegionalVehicle(g, prof.veh, side * 8.7, 6, side);
+            else placeBuilding(g, prof.arch, side * 11.8, 6.5, side, r, district, prof);
+            placeFlora(g, prof.flora, side * 8.2, 0, .95, seg + side);
+          }
+        } else {
+          // Plaza lateral con farolas ornamentales y jardines
+          for (const side of [-1, 1]) {
+            placeBuilding(g, prof.arch, side * 12.2, 5.5, side, r, district, prof);
+            placeFlora(g, prof.flora, side * 8.8, -7.5, 1.15, seg);
+            placeFlora(g, 'topiary', side * 7.8, -2.5, .85, seg + 1);
+            // Farola clásica/neón
+            pipe(g, side * 6.8, 2.0, -5, .09, 3.9, 0x334155, 'y', 'metal');
+            ell(g, side * 6.5, 3.95, -5, .24, .22, .24, 0xfef08a, 'light');
+          }
+        }
+      } else if (zone === 1) {
+        // SUB-ZONA 1: Mercado Popular, Gastronomía & Barrio Vivo
+        if (sub === 0) {
+          placeSectorGantry(g, -6, prof.subzones[1], prof.curb, prof.arch);
+          placeRegionalStall(g, -9.6, 5, -1, prof.curb, prof.stalls[0]);
+          placeRegionalStall(g, 9.6, 5, 1, [prof.fan[0], 0xfef08a], prof.stalls[1]);
+          // Guirnaldas / papel picado / banderines cruzando el cielo
+          for (let f = -5; f <= 5; f++) {
+            const flag = mesh(g, cone4, paint(f % 2 ? curbA : 0xfacc15, 'light'), f * 1.15, 5.1 + Math.abs(f) * .07, 4);
+            flag.scale.set(.36, .68, .12); flag.rotation.z = Math.PI;
+          }
+        } else if (sub === 1) {
+          placeRegionalStall(g, -9.8, -5, -1, [0xf97316, 0xfef3c7], prof.stalls[1]);
+          placeRegionalVehicle(g, prof.veh, 8.9, -4, 1);
+          for (const side of [-1, 1]) {
+            placeBuilding(g, prof.arch, side * 12.4, 6.5, side, r, district, prof);
+            placeFlora(g, prof.flora, side * 8.4, 1.2, 1.0, seg + side);
+          }
+        } else {
+          // Paseo peatonal / costanera con sombrillas y vehículo local
+          placeRegionalVehicle(g, prof.veh, -8.9, 4, -1);
+          placeCrowdTribune(g, 10.0, -3, 1, prof.fan, 9.4);
+          for (const z of [-9, 8]) {
+            for (const side of [-1, 1]) {
+              pipe(g, side * 8.0, 1.15, z, .06, 2.2, 0xe2e8f0);
+              mesh(g, cone12, paint(side < 0 ? curbA : curbB), side * 8.0, 2.28, z).scale.set(1.25, .42, 1.25);
+            }
+          }
+        }
+      } else if (zone === 2) {
+        // SUB-ZONA 2: Gran Monumento Ícono & Puentes / Teleféricos de la Ciudad
+        if (sub === 0) {
+          placeSectorGantry(g, -10, prof.subzones[2], prof.curb, prof.arch);
+          placeMonument(g, prof.id, 1, 2, prof);
+          placeCrowdTribune(g, -10.2, 2, -1, prof.fan, 8.6);
+        } else if (sub === 1) {
+          placeMonument(g, prof.id, -1, -1, prof);
+          if (prof.cable) placeCableCarSpan(g, 5, prof.curb);
+          else {
+            // Estructura lateral de viaducto / mirador escénico
+            for (const dz of [-9, 0, 9]) {
+              pipe(g, 6.6, 1.1, dz, .16, 2.2, curbA, 'y', 'metal');
+            }
+            box(g, 6.6, 1.9, 0, .14, .18, rowLength - 1, curbB, 'metal');
+            placeFlora(g, prof.flora, 10.2, 6, 1.25, seg);
+          }
+        } else {
+          for (const side of [-1, 1]) {
+            placeBuilding(g, prof.arch, side * 12.2, -5, side, r, district, prof);
+            placeFlora(g, prof.flora, side * 8.5, 6, 1.2, seg + side);
+          }
+          placeHotAirBalloon(g, 15, 11.5, -4, prof.curb);
+        }
+      } else {
+        // SUB-ZONA 3: Paisaje Natural Abierto, Relieve Imponente & Recta Final de Tribunas
+        if (sub === 0) {
+          placeSectorGantry(g, -8, prof.subzones[3], prof.curb, prof.arch);
+          for (const side of [-1, 1]) {
+            const mCol = prof.ground === 'snow' || prof.ground === 'salt' ? 0xdbeafe :
+              prof.ground === 'desert' || prof.ground === 'redEarth' ? 0xc26d3b : 0x3f8f4e;
+            mesh(g, cone6, paint(mCol), side * 21, 4.6, 2).scale.set(9.5, 9.8, 9.0);
+            for (const z of [-10, 0, 10]) placeFlora(g, prof.flora, side * (8.4 + r() * 2.6), z, 1.15, z + side);
+          }
+        } else if (sub === 1) {
+          // Pradera / costa / selva abierta con relieve y vegetación abundante
+          for (const side of [-1, 1]) {
+            ell(g, side * 19, .8, -3, 8.5, 2.6, 11.5, prof.ground === 'water' ? 0x38bdf8 :
+              prof.ground === 'snow' ? 0xf1f5f9 : prof.ground === 'desert' ? 0xd97706 : 0x4ead4b);
+            for (const z of [-11, -3, 5, 12]) {
+              placeFlora(g, prof.flora, side * (8.2 + (Math.abs(z) % 3) * 1.4), z, .95 + r() * .35, z);
+            }
+          }
+          if (prof.cable) placeCableCarSpan(g, -2, prof.curb);
+        } else {
+          // Gran recta estilo estadio Mario Kart Wii con tribunas dobles y globos aerostáticos
+          for (const side of [-1, 1]) {
+            placeCrowdTribune(g, side * 9.8, -5, side, prof.fan, 8.8);
+            placeCrowdTribune(g, side * 9.8, 6.5, side, [prof.curb[0], 0xffffff], 8.8);
+          }
+          placeHotAirBalloon(g, -14, 10.8, 2, prof.fan);
+          placeHotAirBalloon(g, 14, 12.2, -6, prof.curb);
+        }
+      }
+
+      segments12.push(batchGroup(g));
+    }
+    return {segments12, profile: prof};
+  }
+
+  // Clona un grupo ya batcheado compartiendo geometrías, materiales e instanceMatrix en GPU (0 memoria extra)
+  function cloneBatched(src) {
+    const out = new T.Group();
+    for (const child of src.children) {
+      if (child.isInstancedMesh) {
+        const im = new T.InstancedMesh(child.geometry, child.material, child.count);
+        im.instanceMatrix = child.instanceMatrix;
+        im.position.copy(child.position);
+        im.quaternion.copy(child.quaternion);
+        im.scale.copy(child.scale);
+        im.receiveShadow = true;
+        out.add(im);
+      } else if (child.isMesh) {
+        const m = child.clone();
+        m.receiveShadow = true;
+        out.add(m);
+      }
+    }
+    return out;
+  }
+
+  // Selecciona qué segmento (0..11) mostrar para cada fila fija del mundo (R),
+  // avanzando por las 4 sub-zonas de la ciudad sin repetir jamás bloques contiguos (< 0.5 % monotonía)
+  const ZONE_PATTERNS = [
+    [0, 1, 2, 4, 1, 0, 2, 6, 1, 2, 0, 3],
+    [3, 4, 5, 1, 4, 3, 5, 7, 4, 5, 3, 2],
+    [6, 7, 8, 4, 7, 6, 8, 10, 7, 8, 6, 5],
+    [9, 10, 11, 7, 10, 9, 11, 2, 10, 11, 9, 8]
+  ];
+  const MENU_TOUR = [0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11];
+
+  function pickSegmentIndex(worldRow, totalRows, menu) {
+    const r = ((worldRow % 1200) + 1200) % 1200;
+    if (menu) return MENU_TOUR[r % MENU_TOUR.length];
+    const ratio = Math.max(0, Math.min(.999, worldRow / Math.max(20, totalRows)));
+    const zone = Math.min(3, Math.floor(ratio * 4));
+    const pat = ZONE_PATTERNS[zone];
+    return pat[r % pat.length];
+  }
+
+  // Caja de Ítem estilo Mario Kart Wii: cristal iridiscente giratorio con marco dorado e ícono interno
+  function buildWiiItemBox(id, tag, tint) {
+    const g = new T.Group();
+    g.userData.item = id;
+    const outer = new T.Mesh(
+      new T.BoxGeometry(.84, .84, .84),
+      bendMaterial(new T.MeshStandardMaterial({color: tint, transparent: true, opacity: .58, roughness: .12, metalness: .35, envMapIntensity: 1.6}))
+    );
+    outer.name = 'wii-cube';
+    g.add(outer);
+    const ring = mesh(g, torus, paint(0xfde047, 'metal'), 0, 0, 0);
+    ring.name = 'wii-ring';
+    ring.scale.set(.62, .62, .62);
+    round(g, 0, 0, 0, .44, .44, .44, .08, tint, 'metal');
+    sign(g, id === 'gold' ? '★ ORO' : id === 'heart' ? '♥ VIDA' : id === 'weapon' ? '? ÍTEM' : tag, 0, .66, 0, .82, .24, 0xfffbeb, 0x1e1b4b);
+    return g;
+  }
+
+  // Panel de Turbo Arcoíris estilo Mario Kart Wii (chevrones luminosos multicolores)
+  function buildWiiBoostPad() {
+    const pad = new T.Group();
+    round(pad, 0, .028, 0, 2.32, .055, 2.10, .04, 0x1e1b4b, 'metal');
+    for (const sx of [-1.06, 1.06]) box(pad, sx, .062, 0, .09, .04, 1.96, 0xffffff, 'light');
+    const cols = [0xff3b5c, 0xfacc15, 0x22c55e, 0x38bdf8];
+    for (const [k, z] of [-.66, -.22, .22, .66].entries()) {
+      for (const side of [-1, 1]) {
+        const ch = box(pad, side * .42, .072, z, .92, .04, .18, cols[k], 'light');
+        ch.rotation.y = side * .48;
+      }
+    }
+    return batchGroup(pad);
+  }
+
+  return {
+    buildStageSegments,
+    cloneBatched,
+    pickSegmentIndex,
+    buildWiiItemBox,
+    buildWiiBoostPad
+  };
 }
 
 </script><script>
@@ -5092,7 +6765,7 @@ function railRoute(stage,tier,seed,daily,extended=true){
     }
     if(row%4===1&&pit!==3)addTokens(main,x-95,6,70);
     if(row%5===2)signs.push({x:x-74,joke:true});
-    if(zoneObj.daylight&&row%5===1)pads.push({x:x+103,lane:open,spent:false});
+    if(row%5===1)pads.push({x:x+103,lane:open,spent:false});
     if(row%7===4)safe.push({x:x+105,lane:open});
     x+=(world===undefined?[310,274,240][tier]+Math.floor(rng()*70):[233,208,192][tier]+Math.floor(rng()*43));
     prior=open;
@@ -5273,6 +6946,11 @@ function simulateRail(dt){
   const responseRate=g.legacyRoute?10:driftBoosting||g.burst>0?18:targetSpeed>speed?13:8.5;
   g.roadSpeed=speed+(targetSpeed-speed)*Math.min(1,dt*responseRate);
   g.x+=g.roadSpeed*dt;
+  const subIdx=g.finish>0?Math.min(3,Math.floor((g.x/g.finish)*4)):0;
+  if(subIdx!==g.lastSubzone&&zoneObj.subzones?.[subIdx]){
+    g.lastSubzone=subIdx;
+    if(subIdx>0&&g.headline<.7){g.news='📍 '+zoneObj.subzones[subIdx];g.headline=2.3;}
+  }
   if(g.machine){
     g.activeService=findWorkshop(g);
     updateRivals(g,dt);
@@ -5323,10 +7001,13 @@ function simulateRail(dt){
     if(!p.alerted&&!p.spent&&p.x-g.x<315&&p.x>g.x){
       p.alerted=true;
       const nearLane=Math.abs(g.side-p.lane)<1.38;
-      const isOfficer=!p.rider&&p.kind===2&&(zoneObj.tallActor==='officer'||zoneObj.tallActor==='marshal');
-      const isPenguin=!p.pit&&p.kind===0&&zoneObj.lowActor==='penguin';
+      const useAlt=(Math.abs(Math.round(p.x))%2)===1;
+      const lowTag=useAlt&&zoneObj.altLowActor?zoneObj.altLowActor:zoneObj.lowActor;
+      const tallTag=useAlt&&zoneObj.altTallActor?zoneObj.altTallActor:zoneObj.tallActor;
+      const isOfficer=!p.rider&&p.kind===2&&(tallTag==='officer'||tallTag==='marshal');
+      const isPenguin=!p.pit&&p.kind===0&&lowTag==='penguin';
       const isIceHazard=(p.pit&&terrain==='hielo')||(!p.pit&&p.kind===0&&terrain==='hielo'&&!isPenguin);
-      const isCattle=!p.rider&&p.kind===2&&['cow','bull','bison'].includes(zoneObj.tallActor);
+      const isCattle=!p.rider&&p.kind===2&&['cow','bull','bison'].includes(tallTag);
 
       if(p.pit){
         const dInfo=p.pit===3&&typeof DISASTER_INFO!=='undefined'?DISASTER_INFO[zoneObj.disaster||'bache']:null;
@@ -5365,11 +7046,11 @@ function simulateRail(dt){
       }else if(isCattle){
         roadEffect('cattle');
         if(nearLane)emitirAvisoJaque(g,'jaque-vaca','🐄 ¡JAQUE, VACA!','#ffd68a');
-      }else if(zoneObj.lowActor==='snake'&&p.kind===0){
+      }else if(lowTag==='snake'&&p.kind===0){
         roadEffect('snake');
-      }else if(zoneObj.tallActor==='seal'&&p.kind===2){
+      }else if(tallTag==='seal'&&p.kind===2){
         roadEffect('seal');
-      }else if(['macaw','toucan'].includes(zoneObj.lowActor)&&p.kind===0){
+      }else if(['macaw','toucan','condor','flamingo','pelican'].includes(lowTag)&&p.kind===0){
         roadEffect('bird');
       }
     }
@@ -5490,19 +7171,20 @@ function buildRailScene(){
   scene.background=new T.Color(0x140f37);
 
   const material=new Map(), geometry=new Map(), labels=new Map();
-  const bendAmount={value:.004};
+  const bendAmount={value:.004}, hillAmount={value:0};
   function bendMaterial(mat){
     mat.onBeforeCompile=shader=>{
       shader.uniforms.streetCurve=bendAmount;
-      shader.vertexShader='uniform float streetCurve;\n'+shader.vertexShader.replace(
+      shader.uniforms.streetHill=hillAmount;
+      shader.vertexShader='uniform float streetCurve;\nuniform float streetHill;\n'+shader.vertexShader.replace(
         '#include <project_vertex>',`
           vec4 streetWorld=vec4(transformed,1.0);
           #ifdef USE_INSTANCING
             streetWorld=instanceMatrix*streetWorld;
           #endif
           streetWorld=modelMatrix*streetWorld;
-          float streetDepth=clamp(-streetWorld.z-4.0,0.0,124.0);
-          vec4 mvPosition=viewMatrix*(streetWorld+vec4(streetDepth*streetDepth*streetCurve,0.0,0.0,0.0));
+          float streetDepth=clamp(-streetWorld.z-6.0,0.0,126.0);
+          vec4 mvPosition=viewMatrix*(streetWorld+vec4(streetDepth*streetDepth*streetCurve,streetDepth*streetDepth*streetHill,0.0,0.0));
           gl_Position=projectionMatrix*mvPosition;
         `);
     };
@@ -5605,6 +7287,9 @@ function buildRailScene(){
     }
     return ret;
   }
+  const regionalKit=typeof createRegionalSceneryKit==='function'
+    ?createRegionalSceneryKit({T,bendMaterial,paint,mesh,box,round,ell,pipe,sign,shadow,batchGroup,rng})
+    :null;
 
   function topiary(g,x,z,scale,variant){
     const greens=[0x2d8e66,0x328259,0x438d4b];
@@ -6150,7 +7835,7 @@ function buildRailScene(){
       if(shownDistrict>=0&&envDistrict!==shownDistrict){envTex=buildEnvironment(DISTRICTS[shownDistrict]);envDistrict=shownDistrict;}
       scene.environment=envTex;
       ambient.intensity=baseAmbient*(envTex?(isNightDistrict?.62:.45):1);
-      renderer.toneMappingExposure=isNightDistrict?1.28:.86;
+      renderer.toneMappingExposure=isNightDistrict?1.28:.93;
     }else{
       renderer.toneMappingExposure=isNightDistrict?1.32:1.16;
       scene.environment=null;
@@ -6224,8 +7909,19 @@ function buildRailScene(){
     fill.intensity=day?.66:2.2;
     paintSkyDome(district);
     configureWeather(district);
-    if(!versions[index])versions[index]=[0,1,2].map(i=>street(i,index));
-    for(let i=0;i<8;i++)segments.add(versions[index][i%3].clone());
+    if(regionalKit){
+      if(!versions[index]){
+        const {segments12,profile}=regionalKit.buildStageSegments(index,district,WORLD_OFFSET,TRACK_LANE,ROW_LENGTH);
+        district._profile=profile;
+        versions[index]=segments12.map(tpl=>[tpl,regionalKit.cloneBatched(tpl),regionalKit.cloneBatched(tpl)]);
+      }
+      for(const trio of versions[index]){
+        for(const slot of trio){slot.visible=false;segments.add(slot);}
+      }
+    }else{
+      if(!versions[index])versions[index]=[0,1,2].map(i=>street(i,index));
+      for(let i=0;i<8;i++)segments.add(versions[index][i%3].clone());
+    }
     segments.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});
     applyRealism();
   }
@@ -6468,18 +8164,49 @@ function buildRailScene(){
   const tokenCore=new T.InstancedMesh(emblem,coreMat,128);
   tokenPool.frustumCulled=false;tokenCore.frustumCulled=false;coins.add(tokenPool,tokenCore);
   const mover=new T.Object3D();
+  function obstacleAlt(type,kind){
+    const b=DISTRICTS[type];
+    if(b.index!==undefined)return livingObstacle(b,kind,{T,ell,box,round,pipe,sign},true)||obstacle(type,kind);
+    return obstacle(type,kind);
+  }
   const sceneryObstacles=new T.Group();scene.add(sceneryObstacles);
+  const liveRoadside=new T.Group();scene.add(liveRoadside);
   const variantCache=[];
   const pool=[];
+  const SKIN_TONES=[0xf1c27d,0xe0ac69,0xc68642,0x8d5524,0xffdbac];
   function setupTraffic(index){
-    sceneryObstacles.clear();pool.length=0;
-    if(!variantCache[index])variantCache[index]=[...([0,1,2].map(kind=>obstacle(index,kind))),roadBike({T,ell,box,round,pipe,sign})];
+    sceneryObstacles.clear();liveRoadside.clear();pool.length=0;poolShadowed=false;
+    if(!variantCache[index]){
+      variantCache[index]=[
+        obstacle(index,0),obstacle(index,1),obstacle(index,2),
+        roadBike({T,ell,box,round,pipe,sign}),
+        obstacleAlt(index,0),obstacleAlt(index,2)
+      ];
+    }
     for(let i=0;i<30;i++){
       const kinds=variantCache[index].map(item=>item.clone());
       const wrapper=new T.Group();
       for(const child of kinds)wrapper.add(child);
       sceneryObstacles.add(wrapper);pool.push({wrapper,kinds});
     }
+    const b=DISTRICTS[index], prof=b._profile||b.cityProfile;
+    const fanPair=prof?.fan||[b.edge||0x38bdf8,0xfef08a];
+    const faunaTags=[b.sideAnimal,prof?.sideAnimal,b.lowActor,b.altTallActor,b.tallActor]
+      .filter(t=>t&&!['barrels','tacos','terere','slotchips','matryoshka','cannonchest','flowerbasket','hydrant'].includes(t));
+    if(!faunaTags.length)faunaTags.push('capybara');
+    const actorKit={T,ell,box,round,pipe,sign};
+    for(let k=0;k<16;k++){
+      let actor=null;
+      if(k%2===0&&typeof buildRoadsideSpectator==='function'){
+        const swap=(k>>1)%2===1;
+        actor=buildRoadsideSpectator([swap?fanPair[1]:fanPair[0],swap?fanPair[0]:fanPair[1],SKIN_TONES[(k+index)%SKIN_TONES.length]],actorKit);
+      }else if(typeof buildActorByTag==='function'){
+        actor=buildActorByTag(faunaTags[(k>>1)%faunaTags.length],b,actorKit);
+      }
+      if(!actor)actor=new T.Group();
+      liveRoadside.add(actor);
+    }
+    if(hdQuality)prepareCaster(liveRoadside);
   }
 
   const finishGate=new T.Group();scene.add(finishGate);
@@ -6498,16 +8225,21 @@ function buildRailScene(){
   }
   festivalFinish.add(batchGroup(festivalMarkings));
   const pads=new T.Group();scene.add(pads);
-  const padMesh=new T.Group();
-  round(padMesh,0,.031,0,2.19,.06,1.82,.025,0x18686a,'metal');
-  for(const x of [-.98,.98])box(padMesh,x,.068,0,.07,.035,1.65,0x87ffee,'light');
-  for(const z of [-.51,.0,.51]){
-    for(const side of [-1,1]){
-      const arrow=box(padMesh,side*.33,.075,z,.78,.035,.116,0x87ffee,'light');
-      arrow.rotation.y=side*.51;
+  let template;
+  if(regionalKit){
+    template=regionalKit.buildWiiBoostPad();
+  }else{
+    const padMesh=new T.Group();
+    round(padMesh,0,.031,0,2.19,.06,1.82,.025,0x18686a,'metal');
+    for(const x of [-.98,.98])box(padMesh,x,.068,0,.07,.035,1.65,0x87ffee,'light');
+    for(const z of [-.51,.0,.51]){
+      for(const side of [-1,1]){
+        const arrow=box(padMesh,side*.33,.075,z,.78,.035,.116,0x87ffee,'light');
+        arrow.rotation.y=side*.51;
+      }
     }
+    template=batchGroup(padMesh);
   }
-  const template=batchGroup(padMesh);
   for(let i=0;i<8;i++)pads.add(template.clone());
   const visibleAid=new T.Group();scene.add(visibleAid);
   const aidColors={montaña:0x79c9e8,fútbol:0xeab679,playa:0xe39669,petróleo:0xe9c683,selva:0xf2cf62,plaza:0xeaa444,parís:0xf4bf7a};
@@ -6691,6 +8423,10 @@ function buildRailScene(){
   };
   for(const [id,{tag,tint}] of Object.entries(boxStyles)){
     for(let i=0;i<4;i++){
+      if(regionalKit&&id!=='cash'){
+        supplyMeshes.add(regionalKit.buildWiiItemBox(id,tag,tint));
+        continue;
+      }
       const supply=new T.Group();supply.userData.item=id;
       if(id==='gold'){
         round(supply,0,-.13,0,1.09,.51,.76,.085,0x97502e,'metal');
@@ -6720,8 +8456,14 @@ function buildRailScene(){
       const model=supplyMeshes.children.find(m=>m.userData.item===item.loot&&!used.has(m));
       if(!model)continue;
       used.add(model);
-      model.position.set(item.lane*TRACK_LANE,.68+Math.sin(time*4+z*.1)*.12,z);
-      model.rotation.y=Math.sin(time*2+z*.12)*.37;
+      model.position.set(item.lane*TRACK_LANE,.76+Math.sin(time*4+z*.1)*.13,z);
+      const cubeNode=model.getObjectByName('wii-cube'), ringNode=model.getObjectByName('wii-ring');
+      if(cubeNode){
+        cubeNode.rotation.set(time*1.9+z*.08,time*2.6+z*.1,time*1.3);
+        if(ringNode)ringNode.rotation.set(Math.PI*.25+time*2.2,-time*2.8,0);
+      }else{
+        model.rotation.y=Math.sin(time*2+z*.12)*.37;
+      }
     }
     for(const child of supplyMeshes.children)child.visible=used.has(child);
   }
@@ -7095,8 +8837,25 @@ function buildRailScene(){
     const cruise=menu?(64+time*6):gameState.x*WORLD_SCALE;
     const fair=DISTRICTS[stage].daylight;
     bendAmount.value=(fair?.0062:.0048)*Math.sin(.83+cruise*.023+stage*1.4);
-    const phase=cruise%ROW_LENGTH;
-    for(let i=0;i<segments.children.length;i++)segments.children[i].position.z=phase+ROW_LENGTH*(1-i);
+    hillAmount.value=.00125*Math.sin(.55+cruise*.017+stage*.85);
+    if(regionalKit&&Array.isArray(versions[stage]?.[0])){
+      for(let s=0;s<segments.children.length;s++)segments.children[s].visible=false;
+      const baseRow=Math.floor(cruise/ROW_LENGTH);
+      const rowPhase=cruise-baseRow*ROW_LENGTH;
+      const totalRows=menu?48:Math.max(24,Math.round((gameState.finish*WORLD_SCALE)/ROW_LENGTH));
+      const usedSlots=new Uint8Array(12);
+      for(let i=0;i<8;i++){
+        const worldRow=baseRow+i-1;
+        const segIdx=regionalKit.pickSegmentIndex(worldRow,totalRows,menu);
+        const slotIdx=Math.min(2,usedSlots[segIdx]++);
+        const segMesh=versions[stage][segIdx][slotIdx];
+        segMesh.visible=true;
+        segMesh.position.z=rowPhase+ROW_LENGTH*(1-i);
+      }
+    }else{
+      const phase=cruise%ROW_LENGTH;
+      for(let i=0;i<segments.children.length;i++)segments.children[i].position.z=phase+ROW_LENGTH*(1-i);
+    }
     const side=menu?(camera.aspect>1.35?.90:0):gameState.side;
     const px=side*TRACK_LANE;
     paintSkidMarks(menu?null:gameState,cruise,px,changedTrack);
@@ -7159,21 +8918,21 @@ function buildRailScene(){
     finishGate.visible=!fair && end>-126 && end<12;
     festivalFinish.visible=fair && end>-126 && end<12;
     finishGate.position.z=festivalFinish.position.z=end;
-    pads.visible=fair;
+    pads.visible=true;
     let padCount=0;
-    if(fair){
+    {
       const entries=menu?[{x:(cruise+10.5)/WORLD_SCALE,lane:1}]:gameState.pads;
       for(const pad of entries){
         const z=cruise-pad.x*WORLD_SCALE;
         if(pad.spent||z>9||z<-112||padCount>=pads.children.length)continue;
-        const model=pads.children[padCount++];
-        model.visible=true;model.position.set(pad.lane*TRACK_LANE,0,z);
+        const padModel=pads.children[padCount++];
+        padModel.visible=true;padModel.position.set(pad.lane*TRACK_LANE,0,z);
       }
     }
     for(let i=padCount;i<pads.children.length;i++)pads.children[i].visible=false;
     let obCount=0,tokenCount=0;
     const route=menu?
-      [{lane:-1,x:(cruise+16)/WORLD_SCALE,kind:2},{lane:1,x:(cruise+26)/WORLD_SCALE,kind:2},
+      [{lane:-1,x:(cruise+16)/WORLD_SCALE,kind:2},{lane:1,x:(cruise+27)/WORLD_SCALE+.43,kind:2},
        {lane:0,x:(cruise+18)/WORLD_SCALE,kind:0},{lane:0,x:(cruise+39)/WORLD_SCALE,kind:1}]
       :gameState.hazards;
     for(const p of route){
@@ -7183,13 +8942,29 @@ function buildRailScene(){
       instance.wrapper.visible=true;
       const climb=terrain==='tren'&&p.kind===2?Math.min(1,Math.max(0,(-z-9)*.06)):0;
       const bob=terrain==='barco'&&p.kind===0?Math.sin(time*3.2+z*.18)*.16:0;
-      const kind=p.rider?3:p.kind;
+      const useAlt=!p.rider&&(Math.abs(Math.round(p.x))%2)===1&&instance.kinds.length>=6;
+      const kind=p.rider?3:(useAlt&&p.kind===0?4:useAlt&&p.kind===2?5:p.kind);
       const action=animateLivingObstacle(instance.kinds[kind],time,p.x*.012);
       instance.wrapper.position.set(obstacleLane(p,cruise/WORLD_SCALE)*TRACK_LANE+climb*(p.lane===-1?-3:3),bob+action-climb*1.8,z);
       instance.wrapper.rotation.y=p.rider&&z<-2 ? p.entry*.28*Math.min(1,(-z-2)*.15):0;
       for(let i=0;i<instance.kinds.length;i++)instance.kinds[i].visible=i===kind;
     }
     for(let i=obCount;i<pool.length;i++)pool[i].wrapper.visible=false;
+    if(liveRoadside.children.length===16){
+      const stride=10.5, baseSlot=Math.floor(cruise/stride);
+      for(let s=0;s<16;s++){
+        const wSlot=baseSlot+s-1;
+        const idx=((wSlot%16)+16)%16;
+        const actor=liveRoadside.children[idx];
+        const sideSign=wSlot%2===0?-1:1;
+        const lx=sideSign*(6.95+((Math.abs(wSlot*7))%4)*.44);
+        const lz=cruise-wSlot*stride;
+        const ly=animateLivingObstacle(actor,time,wSlot*.73);
+        actor.visible=lz<12&&lz>-148;
+        actor.position.set(lx,ly,lz);
+        actor.rotation.y=sideSign*-.92;
+      }
+    }
     const collecting=menu?Array.from({length:12},(_,i)=>({x:(cruise+7+i*2.1)/WORLD_SCALE,lane:i>6?1:0,air:0})):gameState.pickups;
     for(const p of collecting){
       const z=cruise-p.x*WORLD_SCALE;

@@ -243,7 +243,7 @@ function railRoute(stage,tier,seed,daily,extended=true){
     }
     if(row%4===1&&pit!==3)addTokens(main,x-95,6,70);
     if(row%5===2)signs.push({x:x-74,joke:true});
-    if(zoneObj.daylight&&row%5===1)pads.push({x:x+103,lane:open,spent:false});
+    if(row%5===1)pads.push({x:x+103,lane:open,spent:false});
     if(row%7===4)safe.push({x:x+105,lane:open});
     x+=(world===undefined?[310,274,240][tier]+Math.floor(rng()*70):[233,208,192][tier]+Math.floor(rng()*43));
     prior=open;
@@ -424,6 +424,11 @@ function simulateRail(dt){
   const responseRate=g.legacyRoute?10:driftBoosting||g.burst>0?18:targetSpeed>speed?13:8.5;
   g.roadSpeed=speed+(targetSpeed-speed)*Math.min(1,dt*responseRate);
   g.x+=g.roadSpeed*dt;
+  const subIdx=g.finish>0?Math.min(3,Math.floor((g.x/g.finish)*4)):0;
+  if(subIdx!==g.lastSubzone&&zoneObj.subzones?.[subIdx]){
+    g.lastSubzone=subIdx;
+    if(subIdx>0&&g.headline<.7){g.news='📍 '+zoneObj.subzones[subIdx];g.headline=2.3;}
+  }
   if(g.machine){
     g.activeService=findWorkshop(g);
     updateRivals(g,dt);
@@ -474,10 +479,13 @@ function simulateRail(dt){
     if(!p.alerted&&!p.spent&&p.x-g.x<315&&p.x>g.x){
       p.alerted=true;
       const nearLane=Math.abs(g.side-p.lane)<1.38;
-      const isOfficer=!p.rider&&p.kind===2&&(zoneObj.tallActor==='officer'||zoneObj.tallActor==='marshal');
-      const isPenguin=!p.pit&&p.kind===0&&zoneObj.lowActor==='penguin';
+      const useAlt=(Math.abs(Math.round(p.x))%2)===1;
+      const lowTag=useAlt&&zoneObj.altLowActor?zoneObj.altLowActor:zoneObj.lowActor;
+      const tallTag=useAlt&&zoneObj.altTallActor?zoneObj.altTallActor:zoneObj.tallActor;
+      const isOfficer=!p.rider&&p.kind===2&&(tallTag==='officer'||tallTag==='marshal');
+      const isPenguin=!p.pit&&p.kind===0&&lowTag==='penguin';
       const isIceHazard=(p.pit&&terrain==='hielo')||(!p.pit&&p.kind===0&&terrain==='hielo'&&!isPenguin);
-      const isCattle=!p.rider&&p.kind===2&&['cow','bull','bison'].includes(zoneObj.tallActor);
+      const isCattle=!p.rider&&p.kind===2&&['cow','bull','bison'].includes(tallTag);
 
       if(p.pit){
         const dInfo=p.pit===3&&typeof DISASTER_INFO!=='undefined'?DISASTER_INFO[zoneObj.disaster||'bache']:null;
@@ -516,11 +524,11 @@ function simulateRail(dt){
       }else if(isCattle){
         roadEffect('cattle');
         if(nearLane)emitirAvisoJaque(g,'jaque-vaca','🐄 ¡JAQUE, VACA!','#ffd68a');
-      }else if(zoneObj.lowActor==='snake'&&p.kind===0){
+      }else if(lowTag==='snake'&&p.kind===0){
         roadEffect('snake');
-      }else if(zoneObj.tallActor==='seal'&&p.kind===2){
+      }else if(tallTag==='seal'&&p.kind===2){
         roadEffect('seal');
-      }else if(['macaw','toucan'].includes(zoneObj.lowActor)&&p.kind===0){
+      }else if(['macaw','toucan','condor','flamingo','pelican'].includes(lowTag)&&p.kind===0){
         roadEffect('bird');
       }
     }
@@ -641,19 +649,20 @@ function buildRailScene(){
   scene.background=new T.Color(0x140f37);
 
   const material=new Map(), geometry=new Map(), labels=new Map();
-  const bendAmount={value:.004};
+  const bendAmount={value:.004}, hillAmount={value:0};
   function bendMaterial(mat){
     mat.onBeforeCompile=shader=>{
       shader.uniforms.streetCurve=bendAmount;
-      shader.vertexShader='uniform float streetCurve;\n'+shader.vertexShader.replace(
+      shader.uniforms.streetHill=hillAmount;
+      shader.vertexShader='uniform float streetCurve;\nuniform float streetHill;\n'+shader.vertexShader.replace(
         '#include <project_vertex>',`
           vec4 streetWorld=vec4(transformed,1.0);
           #ifdef USE_INSTANCING
             streetWorld=instanceMatrix*streetWorld;
           #endif
           streetWorld=modelMatrix*streetWorld;
-          float streetDepth=clamp(-streetWorld.z-4.0,0.0,124.0);
-          vec4 mvPosition=viewMatrix*(streetWorld+vec4(streetDepth*streetDepth*streetCurve,0.0,0.0,0.0));
+          float streetDepth=clamp(-streetWorld.z-6.0,0.0,126.0);
+          vec4 mvPosition=viewMatrix*(streetWorld+vec4(streetDepth*streetDepth*streetCurve,streetDepth*streetDepth*streetHill,0.0,0.0));
           gl_Position=projectionMatrix*mvPosition;
         `);
     };
@@ -756,6 +765,9 @@ function buildRailScene(){
     }
     return ret;
   }
+  const regionalKit=typeof createRegionalSceneryKit==='function'
+    ?createRegionalSceneryKit({T,bendMaterial,paint,mesh,box,round,ell,pipe,sign,shadow,batchGroup,rng})
+    :null;
 
   function topiary(g,x,z,scale,variant){
     const greens=[0x2d8e66,0x328259,0x438d4b];
@@ -1301,7 +1313,7 @@ function buildRailScene(){
       if(shownDistrict>=0&&envDistrict!==shownDistrict){envTex=buildEnvironment(DISTRICTS[shownDistrict]);envDistrict=shownDistrict;}
       scene.environment=envTex;
       ambient.intensity=baseAmbient*(envTex?(isNightDistrict?.62:.45):1);
-      renderer.toneMappingExposure=isNightDistrict?1.28:.86;
+      renderer.toneMappingExposure=isNightDistrict?1.28:.93;
     }else{
       renderer.toneMappingExposure=isNightDistrict?1.32:1.16;
       scene.environment=null;
@@ -1375,8 +1387,19 @@ function buildRailScene(){
     fill.intensity=day?.66:2.2;
     paintSkyDome(district);
     configureWeather(district);
-    if(!versions[index])versions[index]=[0,1,2].map(i=>street(i,index));
-    for(let i=0;i<8;i++)segments.add(versions[index][i%3].clone());
+    if(regionalKit){
+      if(!versions[index]){
+        const {segments12,profile}=regionalKit.buildStageSegments(index,district,WORLD_OFFSET,TRACK_LANE,ROW_LENGTH);
+        district._profile=profile;
+        versions[index]=segments12.map(tpl=>[tpl,regionalKit.cloneBatched(tpl),regionalKit.cloneBatched(tpl)]);
+      }
+      for(const trio of versions[index]){
+        for(const slot of trio){slot.visible=false;segments.add(slot);}
+      }
+    }else{
+      if(!versions[index])versions[index]=[0,1,2].map(i=>street(i,index));
+      for(let i=0;i<8;i++)segments.add(versions[index][i%3].clone());
+    }
     segments.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});
     applyRealism();
   }
@@ -1619,18 +1642,49 @@ function buildRailScene(){
   const tokenCore=new T.InstancedMesh(emblem,coreMat,128);
   tokenPool.frustumCulled=false;tokenCore.frustumCulled=false;coins.add(tokenPool,tokenCore);
   const mover=new T.Object3D();
+  function obstacleAlt(type,kind){
+    const b=DISTRICTS[type];
+    if(b.index!==undefined)return livingObstacle(b,kind,{T,ell,box,round,pipe,sign},true)||obstacle(type,kind);
+    return obstacle(type,kind);
+  }
   const sceneryObstacles=new T.Group();scene.add(sceneryObstacles);
+  const liveRoadside=new T.Group();scene.add(liveRoadside);
   const variantCache=[];
   const pool=[];
+  const SKIN_TONES=[0xf1c27d,0xe0ac69,0xc68642,0x8d5524,0xffdbac];
   function setupTraffic(index){
-    sceneryObstacles.clear();pool.length=0;
-    if(!variantCache[index])variantCache[index]=[...([0,1,2].map(kind=>obstacle(index,kind))),roadBike({T,ell,box,round,pipe,sign})];
+    sceneryObstacles.clear();liveRoadside.clear();pool.length=0;poolShadowed=false;
+    if(!variantCache[index]){
+      variantCache[index]=[
+        obstacle(index,0),obstacle(index,1),obstacle(index,2),
+        roadBike({T,ell,box,round,pipe,sign}),
+        obstacleAlt(index,0),obstacleAlt(index,2)
+      ];
+    }
     for(let i=0;i<30;i++){
       const kinds=variantCache[index].map(item=>item.clone());
       const wrapper=new T.Group();
       for(const child of kinds)wrapper.add(child);
       sceneryObstacles.add(wrapper);pool.push({wrapper,kinds});
     }
+    const b=DISTRICTS[index], prof=b._profile||b.cityProfile;
+    const fanPair=prof?.fan||[b.edge||0x38bdf8,0xfef08a];
+    const faunaTags=[b.sideAnimal,prof?.sideAnimal,b.lowActor,b.altTallActor,b.tallActor]
+      .filter(t=>t&&!['barrels','tacos','terere','slotchips','matryoshka','cannonchest','flowerbasket','hydrant'].includes(t));
+    if(!faunaTags.length)faunaTags.push('capybara');
+    const actorKit={T,ell,box,round,pipe,sign};
+    for(let k=0;k<16;k++){
+      let actor=null;
+      if(k%2===0&&typeof buildRoadsideSpectator==='function'){
+        const swap=(k>>1)%2===1;
+        actor=buildRoadsideSpectator([swap?fanPair[1]:fanPair[0],swap?fanPair[0]:fanPair[1],SKIN_TONES[(k+index)%SKIN_TONES.length]],actorKit);
+      }else if(typeof buildActorByTag==='function'){
+        actor=buildActorByTag(faunaTags[(k>>1)%faunaTags.length],b,actorKit);
+      }
+      if(!actor)actor=new T.Group();
+      liveRoadside.add(actor);
+    }
+    if(hdQuality)prepareCaster(liveRoadside);
   }
 
   const finishGate=new T.Group();scene.add(finishGate);
@@ -1649,16 +1703,21 @@ function buildRailScene(){
   }
   festivalFinish.add(batchGroup(festivalMarkings));
   const pads=new T.Group();scene.add(pads);
-  const padMesh=new T.Group();
-  round(padMesh,0,.031,0,2.19,.06,1.82,.025,0x18686a,'metal');
-  for(const x of [-.98,.98])box(padMesh,x,.068,0,.07,.035,1.65,0x87ffee,'light');
-  for(const z of [-.51,.0,.51]){
-    for(const side of [-1,1]){
-      const arrow=box(padMesh,side*.33,.075,z,.78,.035,.116,0x87ffee,'light');
-      arrow.rotation.y=side*.51;
+  let template;
+  if(regionalKit){
+    template=regionalKit.buildWiiBoostPad();
+  }else{
+    const padMesh=new T.Group();
+    round(padMesh,0,.031,0,2.19,.06,1.82,.025,0x18686a,'metal');
+    for(const x of [-.98,.98])box(padMesh,x,.068,0,.07,.035,1.65,0x87ffee,'light');
+    for(const z of [-.51,.0,.51]){
+      for(const side of [-1,1]){
+        const arrow=box(padMesh,side*.33,.075,z,.78,.035,.116,0x87ffee,'light');
+        arrow.rotation.y=side*.51;
+      }
     }
+    template=batchGroup(padMesh);
   }
-  const template=batchGroup(padMesh);
   for(let i=0;i<8;i++)pads.add(template.clone());
   const visibleAid=new T.Group();scene.add(visibleAid);
   const aidColors={montaña:0x79c9e8,fútbol:0xeab679,playa:0xe39669,petróleo:0xe9c683,selva:0xf2cf62,plaza:0xeaa444,parís:0xf4bf7a};
@@ -1842,6 +1901,10 @@ function buildRailScene(){
   };
   for(const [id,{tag,tint}] of Object.entries(boxStyles)){
     for(let i=0;i<4;i++){
+      if(regionalKit&&id!=='cash'){
+        supplyMeshes.add(regionalKit.buildWiiItemBox(id,tag,tint));
+        continue;
+      }
       const supply=new T.Group();supply.userData.item=id;
       if(id==='gold'){
         round(supply,0,-.13,0,1.09,.51,.76,.085,0x97502e,'metal');
@@ -1871,8 +1934,14 @@ function buildRailScene(){
       const model=supplyMeshes.children.find(m=>m.userData.item===item.loot&&!used.has(m));
       if(!model)continue;
       used.add(model);
-      model.position.set(item.lane*TRACK_LANE,.68+Math.sin(time*4+z*.1)*.12,z);
-      model.rotation.y=Math.sin(time*2+z*.12)*.37;
+      model.position.set(item.lane*TRACK_LANE,.76+Math.sin(time*4+z*.1)*.13,z);
+      const cubeNode=model.getObjectByName('wii-cube'), ringNode=model.getObjectByName('wii-ring');
+      if(cubeNode){
+        cubeNode.rotation.set(time*1.9+z*.08,time*2.6+z*.1,time*1.3);
+        if(ringNode)ringNode.rotation.set(Math.PI*.25+time*2.2,-time*2.8,0);
+      }else{
+        model.rotation.y=Math.sin(time*2+z*.12)*.37;
+      }
     }
     for(const child of supplyMeshes.children)child.visible=used.has(child);
   }
@@ -2246,8 +2315,25 @@ function buildRailScene(){
     const cruise=menu?(64+time*6):gameState.x*WORLD_SCALE;
     const fair=DISTRICTS[stage].daylight;
     bendAmount.value=(fair?.0062:.0048)*Math.sin(.83+cruise*.023+stage*1.4);
-    const phase=cruise%ROW_LENGTH;
-    for(let i=0;i<segments.children.length;i++)segments.children[i].position.z=phase+ROW_LENGTH*(1-i);
+    hillAmount.value=.00125*Math.sin(.55+cruise*.017+stage*.85);
+    if(regionalKit&&Array.isArray(versions[stage]?.[0])){
+      for(let s=0;s<segments.children.length;s++)segments.children[s].visible=false;
+      const baseRow=Math.floor(cruise/ROW_LENGTH);
+      const rowPhase=cruise-baseRow*ROW_LENGTH;
+      const totalRows=menu?48:Math.max(24,Math.round((gameState.finish*WORLD_SCALE)/ROW_LENGTH));
+      const usedSlots=new Uint8Array(12);
+      for(let i=0;i<8;i++){
+        const worldRow=baseRow+i-1;
+        const segIdx=regionalKit.pickSegmentIndex(worldRow,totalRows,menu);
+        const slotIdx=Math.min(2,usedSlots[segIdx]++);
+        const segMesh=versions[stage][segIdx][slotIdx];
+        segMesh.visible=true;
+        segMesh.position.z=rowPhase+ROW_LENGTH*(1-i);
+      }
+    }else{
+      const phase=cruise%ROW_LENGTH;
+      for(let i=0;i<segments.children.length;i++)segments.children[i].position.z=phase+ROW_LENGTH*(1-i);
+    }
     const side=menu?(camera.aspect>1.35?.90:0):gameState.side;
     const px=side*TRACK_LANE;
     paintSkidMarks(menu?null:gameState,cruise,px,changedTrack);
@@ -2310,21 +2396,21 @@ function buildRailScene(){
     finishGate.visible=!fair && end>-126 && end<12;
     festivalFinish.visible=fair && end>-126 && end<12;
     finishGate.position.z=festivalFinish.position.z=end;
-    pads.visible=fair;
+    pads.visible=true;
     let padCount=0;
-    if(fair){
+    {
       const entries=menu?[{x:(cruise+10.5)/WORLD_SCALE,lane:1}]:gameState.pads;
       for(const pad of entries){
         const z=cruise-pad.x*WORLD_SCALE;
         if(pad.spent||z>9||z<-112||padCount>=pads.children.length)continue;
-        const model=pads.children[padCount++];
-        model.visible=true;model.position.set(pad.lane*TRACK_LANE,0,z);
+        const padModel=pads.children[padCount++];
+        padModel.visible=true;padModel.position.set(pad.lane*TRACK_LANE,0,z);
       }
     }
     for(let i=padCount;i<pads.children.length;i++)pads.children[i].visible=false;
     let obCount=0,tokenCount=0;
     const route=menu?
-      [{lane:-1,x:(cruise+16)/WORLD_SCALE,kind:2},{lane:1,x:(cruise+26)/WORLD_SCALE,kind:2},
+      [{lane:-1,x:(cruise+16)/WORLD_SCALE,kind:2},{lane:1,x:(cruise+27)/WORLD_SCALE+.43,kind:2},
        {lane:0,x:(cruise+18)/WORLD_SCALE,kind:0},{lane:0,x:(cruise+39)/WORLD_SCALE,kind:1}]
       :gameState.hazards;
     for(const p of route){
@@ -2334,13 +2420,29 @@ function buildRailScene(){
       instance.wrapper.visible=true;
       const climb=terrain==='tren'&&p.kind===2?Math.min(1,Math.max(0,(-z-9)*.06)):0;
       const bob=terrain==='barco'&&p.kind===0?Math.sin(time*3.2+z*.18)*.16:0;
-      const kind=p.rider?3:p.kind;
+      const useAlt=!p.rider&&(Math.abs(Math.round(p.x))%2)===1&&instance.kinds.length>=6;
+      const kind=p.rider?3:(useAlt&&p.kind===0?4:useAlt&&p.kind===2?5:p.kind);
       const action=animateLivingObstacle(instance.kinds[kind],time,p.x*.012);
       instance.wrapper.position.set(obstacleLane(p,cruise/WORLD_SCALE)*TRACK_LANE+climb*(p.lane===-1?-3:3),bob+action-climb*1.8,z);
       instance.wrapper.rotation.y=p.rider&&z<-2 ? p.entry*.28*Math.min(1,(-z-2)*.15):0;
       for(let i=0;i<instance.kinds.length;i++)instance.kinds[i].visible=i===kind;
     }
     for(let i=obCount;i<pool.length;i++)pool[i].wrapper.visible=false;
+    if(liveRoadside.children.length===16){
+      const stride=10.5, baseSlot=Math.floor(cruise/stride);
+      for(let s=0;s<16;s++){
+        const wSlot=baseSlot+s-1;
+        const idx=((wSlot%16)+16)%16;
+        const actor=liveRoadside.children[idx];
+        const sideSign=wSlot%2===0?-1:1;
+        const lx=sideSign*(6.95+((Math.abs(wSlot*7))%4)*.44);
+        const lz=cruise-wSlot*stride;
+        const ly=animateLivingObstacle(actor,time,wSlot*.73);
+        actor.visible=lz<12&&lz>-148;
+        actor.position.set(lx,ly,lz);
+        actor.rotation.y=sideSign*-.92;
+      }
+    }
     const collecting=menu?Array.from({length:12},(_,i)=>({x:(cruise+7+i*2.1)/WORLD_SCALE,lane:i>6?1:0,air:0})):gameState.pickups;
     for(const p of collecting){
       const z=cruise-p.x*WORLD_SCALE;
