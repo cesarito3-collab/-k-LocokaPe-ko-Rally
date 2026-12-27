@@ -14,7 +14,7 @@ const CLASSIC_HANDLING = {name:'Clásico',ability:'Impulso',speed:0,jump:570,coo
 const assetURL = name => window.arcadeAssets?.[name] || './'+name;
 const STATIC_ART_PILOTS = 23;
 // Pilotos cuyo arte se dibuja como caricatura original (sin fotos reales)
-const GENERATED_ART_PILOTS = new Set([10, 19]);
+const GENERATED_ART_PILOTS = new Set([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
 const STATIC_ART_VEHICLES = 4;
 const imageAssets = new Map();
 const generatedThumbs = new Map();
