@@ -162,3 +162,54 @@ function motionTone(start,end,span,wave,level){
   osc.connect(gain).connect(sound.destination);
   osc.start(at);osc.stop(at+span);
 }
+
+// Jingles musicales rescatados del Capítulo OutRun y extendidos a los 42 pilotos
+const PILOT_JINGLE_THEMES = {
+  polka:          {wave:'triangle', tempo:.11, notes:[392,493.88,587.33,783.99,659.25,783.99]},
+  arpa:           {wave:'sine',     tempo:.095,notes:[329.63,392,493.88,659.25,783.99,987.77]},
+  samba:          {wave:'triangle', tempo:.095,notes:[440,554.37,659.25,554.37,440,880]},
+  hinchada:       {wave:'sawtooth', tempo:.12, notes:[392,392,440,392,523.25,493.88]},
+  champions:      {wave:'triangle', tempo:.13, notes:[523.25,587.33,659.25,783.99,698.46,783.99]},
+  rock_motosierra:{wave:'sawtooth', tempo:.095,notes:[164.81,196,220,246.94,329.63,220]},
+  kalinka:        {wave:'square',   tempo:.10, notes:[493.88,440,493.88,392,440,329.63,659.25]},
+  crypto:         {wave:'sine',     tempo:.085,notes:[523.25,659.25,783.99,1046.50,987.77,1318.51]},
+  dembow:         {wave:'square',   tempo:.105,notes:[293.66,293.66,349.23,293.66,440,349.23]},
+  miami_80s:      {wave:'sawtooth', tempo:.105,notes:[329.63,392,493.88,587.33,659.25,783.99]},
+  corrido:        {wave:'triangle', tempo:.105,notes:[349.23,440,523.25,587.33,523.25,698.46]},
+  andino:         {wave:'sine',     tempo:.11, notes:[440,523.25,587.33,659.25,783.99,659.25]},
+  pasodoble:      {wave:'triangle', tempo:.10, notes:[440,493.88,523.25,587.33,659.25,880]}
+};
+
+const PILOT_THEME_MAP = [
+  'rock_motosierra','hinchada','champions','rock_motosierra','andino','polka','pasodoble','polka',
+  'crypto','dembow','dembow','arpa','crypto','dembow','andino','miami_80s','kalinka','pasodoble',
+  'miami_80s','champions','samba','hinchada','samba','hinchada','champions','dembow','corrido',
+  'champions','pasodoble','crypto','miami_80s','polka','miami_80s','miami_80s','arpa','dembow',
+  'crypto','corrido','champions','miami_80s','hinchada','crypto'
+];
+
+function playPilotJingle(pilotIndex){
+  if(typeof muted!=='undefined'&&muted)return;
+  activateRaceAudio();
+  if(!sound)return;
+  try{
+    if(sound.state==='suspended')sound.resume().catch(()=>{});
+    const key=PILOT_THEME_MAP[pilotIndex%PILOT_THEME_MAP.length]||'polka';
+    const theme=PILOT_JINGLE_THEMES[key]||PILOT_JINGLE_THEMES.polka;
+    if(typeof duckMusic==='function')duckMusic(theme.notes.length*theme.tempo+.28);
+    const base=sound.currentTime+.01;
+    theme.notes.forEach((freq,i)=>{
+      const at=base+i*theme.tempo;
+      const osc=sound.createOscillator(), gain=sound.createGain();
+      osc.type=theme.wave;
+      osc.frequency.setValueAtTime(freq,at);
+      gain.gain.setValueAtTime(.001,at);
+      gain.gain.linearRampToValueAtTime(.115,at+.016);
+      gain.gain.exponentialRampToValueAtTime(.001,at+theme.tempo*.96);
+      osc.connect(gain).connect(sound.destination);
+      osc.start(at);
+      osc.stop(at+theme.tempo);
+    });
+  }catch{}
+}
+

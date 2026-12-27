@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='gran-carrera-distrito-caos-viral-7';
+const CACHE='gran-carrera-distrito-caos-viral-8';
 const SHELL=[
-  './','./index.html','./via.css','./via.js','./driving-audio.js','./race-music.js','./race-service.js','./race-challenge.js','./progreso-viral.js','./anuncios-config.js','./anuncios.js','./dichos.js','./world-tour.js','./faces.js','./garage.js','./likeness-data.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./living-obstacles.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest',
+  './','./index.html','./outrun.html','./via.css','./via.js','./driving-audio.js','./race-music.js','./race-service.js','./race-challenge.js','./progreso-viral.js','./anuncios-config.js','./anuncios.js','./dichos.js','./world-tour.js','./faces.js','./garage.js','./likeness-data.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./living-obstacles.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest',
   './privacidad.html','./creditos.html',
   './art/likeness10.webp','./art/likeness11.webp','./art/likeness12.webp','./art/likeness13.webp','./art/likeness14.webp','./art/likeness15.webp','./art/likeness16.webp','./art/likeness17.webp','./art/likeness18.webp','./art/likeness19.webp','./art/likeness5.webp','./art/likeness6.webp','./art/likeness7.webp','./art/likeness8.webp','./art/likeness9.webp',
   './voice/control.mp3','./voice/alerta-bache.mp3','./voice/alerta-zorro.mp3',

@@ -750,6 +750,88 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
       stripe(0xffaa52,.12);
       break;
     }
+    case 33:{
+      // El Showman del Chisme: jopo alto de TV + gafas doradas + solapa fucsia
+      sidepart(hair,'crest');
+      spectacles(0xffe066,0x3a1c34);
+      for(const side of [-1,1])gem(suit,side*.12,-.28,-.22,.08,.18,.03,0xffe066,side*.24);
+      stripe(0xff4da6,.18);
+      break;
+    }
+    case 34:{
+      // La Diva Pop Guaraní: melena castaña brillante + micrófono dorado de escenario
+      gem(head,0,.24,.065,width*1.06,.19,.25,hair);
+      for(const side of [-1,1]){
+        gem(head,side*.248,.07,.08,.108,.24,.16,hair,side*.15);
+        gem(head,side*.22,-.10,.15,.12,.18,.17,0x8c523c,-side*.28);
+        gem(head,side*.295,-.05,-.07,.032,.045,.026,0xffdf85);
+      }
+      pipe(suit,.26,-.20,-.20,.028,.12,0xd8b25a);
+      gem(suit,.26,-.12,-.20,.048,.048,.048,0xffe89e);
+      stripe(0xd88cff,.22);
+      break;
+    }
+    case 35:{
+      // El Parce Verde Neón: gorra hacia atrás verde + gafas blancas cuadradas
+      racingVisor(0x19a848,0xb8ff5c,true);
+      spectacles(0xf5fff6,0x1a3826);
+      stripe(0x5eff7a,.16);
+      break;
+    }
+    case 36:{
+      // El Rey del Kick: auriculares streaming + gafas neón Kick + cadena brillante
+      sidepart(hair,'crest');
+      spectacles(0x53fc18,0x142416);
+      for(const side of [-1,1]){
+        pipe(head,side*.318,.095,.025,.108,.092,0x18221c,'x','metal');
+        pipe(head,side*.365,.095,.025,.068,.028,0x53fc18,'x','light');
+      }
+      curve(head,[[-.32,.10,.025],[-.28,.315,.03],[0,.43,.05],[.28,.315,.03],[.32,.10,.025]],.034,0x1e2b22);
+      round(suit,0,-.25,.24,.28,.045,.03,.015,0xffe074,'metal');
+      stripe(0x53fc18,.18);
+      break;
+    }
+    case 37:{
+      // El Forajido Mariachi: sombrero norteño ancho negro y oro
+      pipe(head,0,.27,.04,.25,.19,0x221d2b);
+      gem(head,0,.185,.04,.46,.038,.39,0x221d2b);
+      gem(head,0,.205,.04,.27,.026,.27,0xe8b954);
+      stripe(0xe8b954,.16);
+      break;
+    }
+    case 38:{
+      // La Joya Zurda 21: jopo delantero + antifaz gesto gladiator en cuello
+      sidepart(hair,'upsweep');
+      gem(head,-.06,.31,-.10,.17,.08,.15,hair,.34);
+      stripe(0xf7d368,.12);
+      break;
+    }
+    case 39:{
+      // El Comandante Maiame: jopo cuadrado + lentes negros + abrigo piel dorado
+      gem(head,0,.25,.05,width*1.04,.17,.24,hair);
+      spectacles(0xd4af37,0x14121c);
+      for(const side of [-1,1])gem(suit,side*.24,-.19,.04,.14,.14,.26,0xc9934b);
+      stripe(0xffe27a,.22);
+      break;
+    }
+    case 40:{
+      // El Román del Mate: pelo corto clásico + mate y termo azul y oro
+      sidepart(hair,'comb');
+      pipe(suit,.295,-.24,-.025,.064,.13,0x6e4228);
+      pipe(suit,.295,-.17,-.025,.066,.024,0xf6c844,'y','metal');
+      const bombilla=pipe(suit,.305,-.11,-.018,.012,.11,0xd8e2eb);
+      bombilla.rotation.z=-.22;
+      stripe(0xf6c844,.16);
+      break;
+    }
+    case 41:{
+      // El Magnate Metaverso: rulos cortos cobrizos + visor VR holográfico
+      gem(head,0,.23,.05,width*1.03,.15,.23,hair);
+      round(head,0,.045,-.245,.36,.115,.08,.03,0xeef2ff,'metal');
+      round(head,0,.045,-.285,.31,.08,.02,.01,0x38bdf8,'light');
+      stripe(0x38bdf8,.12);
+      break;
+    }
   }
   applyPilotLikeness(head,index,{T,assetURL});
   return head;

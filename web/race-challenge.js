@@ -5,8 +5,9 @@ let dailyHistory={};
 
 function dailyLineup(seed){
   const mix=(Math.imul(seed,2654435761)>>>0);
+  const sig=typeof SIGNATURE_RIDE==='number'?SIGNATURE_RIDE:GARAGE.length;
   return {daily:true,featured:true,seed,stage:mix%5,tier:1+(seed%3===0?1:0),
-    pilot:Math.floor(mix/5)%23,ride:4};
+    pilot:Math.floor(mix/5)%RUNNERS.length,ride:sig};
 }
 
 function dailyMedal(g, time){

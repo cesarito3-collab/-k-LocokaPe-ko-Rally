@@ -1,13 +1,14 @@
 {
   "name": "k-locokape-ko-rally",
-  "version": "2.0.0",
-  "description": "k-LocokaPe ko Rally · Probá cómo conduce tu ídolo (Android, iOS, Portales Web, Windows, macOS y Linux)",
+  "version": "3.0.0",
+  "description": "k-LocokaPe ko Rally Edición Definitiva v3.0 · Probá cómo conduce tu ídolo (Android, iOS, Web/Cloudflare, Windows, macOS y Linux)",
   "private": true,
   "main": "desktop/electron-main.cjs",
   "scripts": {
     "validate": "node tools/validar-web.cjs web",
     "bundle-portable": "node tools/empacar-juego.cjs",
     "serve": "node tools/servir-local.cjs",
+    "deploy:cloudflare": "npx wrangler deploy",
     "mobile:init-android": "npx cap add android && npx cap sync android",
     "mobile:init-ios": "npx cap add ios && npx cap sync ios",
     "mobile:sync": "npx cap sync",

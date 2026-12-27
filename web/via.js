@@ -21,7 +21,7 @@ const JOKES=[
   ['EN VIVO','Cerraron la calle para grabar un video sobre movilidad.'],
   ['COPA DEL REBUSQUE','La feria cobra inscripción. El puesto de reclamos cobra entrada.']
 ];
-const SIGNATURE_RIDE=4;
+const SIGNATURE_RIDE=GARAGE.length;
 let inspecting=null;
 let width=850, scale=1, dpr=1, runner=0, vehicle=railScene?SIGNATURE_RIDE:0, game=null, mode='home', now=0, last=0, accumulator=0;
 let muted=load('via.muted',false)===true, sound=null, installPrompt=null, challenge=null;
@@ -726,11 +726,12 @@ function draw(){
 
 const CREWS=[
   {name:'Virales ✨', slots:[23,24,25,26,27,28,29,30,31,32]},
-  {name:'Pista', slots:[0,1,2,10,19]},
-  {name:'Protocolo', slots:[4,5,6,7,8]},
-  {name:'Escenario', slots:[9,11,12,13]},
-  {name:'Tarima', slots:[3,14,15,16,17,18]},
-  {name:'Leyendas', slots:[20,21,22]}
+  {name:'Show & Stream 📺', slots:[33,34,35,36,37,38,39,40,41]},
+  {name:'Pista 🏎️', slots:[0,1,2,10,19]},
+  {name:'Protocolo 🏛️', slots:[4,5,6,7,8]},
+  {name:'Escenario 🎤', slots:[9,11,12,13]},
+  {name:'Tarima 🎙️', slots:[3,14,15,16,17,18]},
+  {name:'Leyendas 🏆', slots:[20,21,22]}
 ];
 let crew=0;
 function vehicleHandling(id,pilot){
@@ -909,7 +910,7 @@ function finish(win){
   if(win){beep(440,880,.36,'triangle');if(!muted)playVoice(g.pilot,2);}
 }
 function decode(code){
-  const match=/^VL([12345])\.(\d{1,2})\.([0-2])\.(\d{1,9})\.(\d{1,2})\.([01])\.(\d{1,7})(?:\.([0-4]))?$/.exec(code);
+  const match=/^VL([12345])\.(\d{1,2})\.([0-2])\.(\d{1,9})\.(\d{1,2})\.([01])\.(\d{1,7})(?:\.([0-8]))?$/.exec(code);
   if(!match || (match[1]!=='1')!==(match[8]!==undefined))return null;
   const [stage,tier,seed,pilot,daily,target]=match.slice(2,8).map(Number);
   const ride=match[1]!=='1'?Number(match[8]):-1;
@@ -1081,12 +1082,24 @@ if($('custom-avatar-input')){
     cargarAvatarPropio(e.target.files?.[0],runner,msg=>{$('avatar-status').textContent=msg;});
   });
 }
+if($('custom-avatar-pack')){
+  $('custom-avatar-pack').addEventListener('change',e=>{
+    if(typeof cargarPackAvatares==='function'){
+      cargarPackAvatares(e.target.files,runner,msg=>{$('avatar-status').textContent=msg;});
+    }
+  });
+}
 if($('clear-avatar')){
   $('clear-avatar').onclick=()=>{
     if($('custom-avatar-input'))$('custom-avatar-input').value='';
-    cargarAvatarPropio(null,runner,()=>{$('avatar-status').textContent='Avatar original restaurado.';});
-    const img=$('roster')?.children?.[runner]?.querySelector('img');
-    if(img)img.src=pilotsArt[runner].src;
+    if($('custom-avatar-pack'))$('custom-avatar-pack').value='';
+    cargarAvatarPropio(null,runner,()=>{$('avatar-status').textContent='Avatares originales restaurados.';});
+    if($('roster')){
+      [...$('roster').children].forEach((btn,idx)=>{
+        const img=btn.querySelector('img');
+        if(img&&pilotsArt[idx])img.src=pilotsArt[idx].src;
+      });
+    }
   };
 }
 if($('haptics-toggle')){
@@ -1104,6 +1117,20 @@ if($('haptics-toggle')){
     if(next&&typeof vibrar==='function')vibrar(20);
   };
 }
+if($('gfx-toggle')){
+  const syncGfx=()=>{
+    const hd=load('via.gfx.hd',true)!==false;
+    $('gfx-toggle').setAttribute('aria-pressed',String(hd));
+    $('gfx-toggle').textContent=hd?'✨ Gráficos: HD':'⚡ Gráficos: Fluido';
+    if(railScene?.setQuality)railScene.setQuality(hd);
+  };
+  syncGfx();
+  $('gfx-toggle').onclick=()=>{
+    const next=!(load('via.gfx.hd',true)!==false);
+    save('via.gfx.hd',next);
+    syncGfx();
+  };
+}
 $('audio').onclick=()=>{
   muted=!muted;save('via.muted',muted);
   if(muted)stopVoice();
@@ -1111,6 +1138,7 @@ $('audio').onclick=()=>{
   syncAudioButton();
 };
 $('voice-preview').onclick=()=>playVoice(runner,0);
+if($('jingle-preview'))$('jingle-preview').onclick=()=>{if(typeof playPilotJingle==='function')playPilotJingle(runner);};
 function viralShareText(){
   const zone=(game.rail?DISTRICTS:LEVELS)[game.stage];
   const flag=zone.flag?zone.flag+' ':'';

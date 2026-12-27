@@ -1,0 +1,8 @@
+{
+  "name": "klocokapekorally",
+  "compatibility_date": "2026-11-26",
+  "assets": {
+    "directory": "./web"
+  },
+  "workers_dev": true
+}

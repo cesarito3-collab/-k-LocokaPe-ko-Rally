@@ -212,5 +212,41 @@ const PILOT_PROFILES = [
   // 32: El Doble de Acción
   {face:{width:.96,height:1.10,depth:1.04,cheeks:1.02,jaw:1.08,chin:1.02,chinY:-.020,doubleChin:.06},
    eyes:{spacing:1.04,aperture:.74,tilt:.04,lid:.36},nose:{length:1.14,width:.88,projection:1.18,bridge:.92,tip:.86},
-   mouth:{width:1.24,y:-.014,smile:1.08},hair:{height:1.16,width:1.06},ears:{size:.98,protrusion:.95},folds:.28}
+   mouth:{width:1.24,y:-.014,smile:1.08},hair:{height:1.16,width:1.06},ears:{size:.98,protrusion:.95},folds:.28},
+  // 33: El Showman del Chisme
+  {face:{width:.98,height:1.06,depth:1.01,cheeks:1.12,jaw:.94,chin:.90,chinY:-.012,doubleChin:.10},
+   eyes:{spacing:1.06,aperture:.86,tilt:.09,lid:.26},nose:{length:1.02,width:.92,projection:1.06,tip:.94},
+   mouth:{width:1.30,y:-.010,smile:1.22},hair:{height:1.16,width:1.06},ears:{size:.96,protrusion:.98},folds:.16},
+  // 34: La Diva Pop Guaraní
+  {face:{width:.88,height:1.09,depth:.96,cheeks:1.14,jaw:.80,chin:.76,chinY:-.014,doubleChin:0},
+   eyes:{spacing:1.10,aperture:.88,tilt:.15,lid:.26},nose:{length:.90,width:.78,projection:.94,tip:.84},
+   mouth:{width:1.18,y:-.006,smile:1.14},hair:{height:1.25,width:1.22},ears:{size:.82,protrusion:.86},folds:.08},
+  // 35: El Parce Verde Neón
+  {face:{width:.95,height:1.08,depth:1.02,cheeks:1.04,jaw:.96,chin:.92,chinY:-.014,doubleChin:.06},
+   eyes:{spacing:1.04,aperture:.78,tilt:.04,lid:.32},nose:{length:1.06,width:.96,projection:1.08,tip:.98},
+   mouth:{width:1.18,y:-.012,smile:.94},hair:{height:1.08,width:1.06},ears:{size:.96,protrusion:.98},folds:.16},
+  // 36: El Rey del Kick
+  {face:{width:.99,height:1.05,depth:1.02,cheeks:1.08,jaw:1.02,chin:.94,chinY:-.012,doubleChin:.10},
+   eyes:{spacing:1.04,aperture:.84,tilt:.03,lid:.28},nose:{length:1.02,width:.98,projection:1.04,tip:.98},
+   mouth:{width:1.24,y:-.012,smile:1.06},hair:{height:1.06,width:1.08},ears:{size:.98,protrusion:1.00},folds:.14},
+  // 37: El Forajido Mariachi
+  {face:{width:.94,height:1.08,depth:1.01,cheeks:1.02,jaw:.94,chin:.90,chinY:-.014,doubleChin:.06},
+   eyes:{spacing:1.04,aperture:.76,tilt:-.02,lid:.34},nose:{length:1.06,width:.94,projection:1.08,tip:.94},
+   mouth:{width:1.12,y:-.012,smile:.76},hair:{height:1.14,width:1.14},ears:{size:.96,protrusion:.98},folds:.18},
+  // 38: La Joya Zurda 21
+  {face:{width:.89,height:1.07,depth:.98,cheeks:1.02,jaw:.84,chin:.82,chinY:-.010,doubleChin:0},
+   eyes:{spacing:1.06,aperture:.86,tilt:.08,lid:.22},nose:{length:1.02,width:.84,projection:1.06,tip:.88},
+   mouth:{width:1.16,y:-.010,smile:1.04},hair:{height:1.20,width:.98},ears:{size:.94,protrusion:.96},folds:.10},
+  // 39: El Comandante Maiame
+  {face:{width:1.08,height:1.12,depth:1.08,cheeks:1.12,jaw:1.22,chin:1.18,chinY:-.024,doubleChin:.22},
+   eyes:{spacing:1.02,aperture:.72,tilt:.04,lid:.40},nose:{length:1.12,width:1.02,projection:1.16,tip:.98},
+   mouth:{width:1.28,y:-.014,smile:1.12},hair:{height:1.24,width:1.08},ears:{size:1.02,protrusion:1.00},folds:.34},
+  // 40: El Román del Mate
+  {face:{width:.98,height:1.10,depth:1.03,cheeks:1.02,jaw:1.00,chin:.96,chinY:-.016,doubleChin:.12},
+   eyes:{spacing:1.02,aperture:.64,tilt:-.05,lid:.48},nose:{length:1.14,width:.98,projection:1.12,tip:.96},
+   mouth:{width:1.04,y:-.016,smile:.38},hair:{height:1.12,width:1.02},ears:{size:1.02,protrusion:1.02},folds:.32},
+  // 41: El Magnate Metaverso
+  {face:{width:.91,height:1.12,depth:.99,cheeks:.94,jaw:.88,chin:.88,chinY:-.016,doubleChin:0},
+   eyes:{spacing:1.08,aperture:1.02,tilt:.01,lid:.16},nose:{length:1.10,width:.86,projection:1.10,tip:.88},
+   mouth:{width:1.06,y:-.014,smile:.62},hair:{height:1.06,width:1.02},ears:{size:.98,protrusion:1.02},folds:.12}
 ];

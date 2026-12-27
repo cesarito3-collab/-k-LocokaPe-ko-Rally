@@ -33,7 +33,16 @@ const SIGNATURE_KARTS = [
   {id:29,name:'Setup RGB 3000',detail:'Silla gamer motorizada con pantallas laterales y turbo verde neón.',chassis:3,colors:[0x1c2628,0x4cff7d]},
   {id:30,name:'Limusina Escándalo',detail:'Convertible perla y oro con flashes de alfombra roja.',chassis:0,colors:[0xbd3e73,0xffdb70]},
   {id:31,name:'Albirroja 10 Turbo',detail:'Rally rojo y blanco con alerón de chipa dorada.',chassis:1,colors:[0xd93644,0xfafaff]},
-  {id:32,name:'Jet-Kart Supersónico',detail:'Cabina de caza con doble postcombustión y alas recortadas.',chassis:3,colors:[0x42515c,0xffa64d]}
+  {id:32,name:'Jet-Kart Supersónico',detail:'Cabina de caza con doble postcombustión y alas recortadas.',chassis:3,colors:[0x42515c,0xffa64d]},
+  {id:33,name:'Set Fucsia TV',detail:'Descapotable de estudio con reflectores LED y micrófono de primicia.',chassis:0,colors:[0xd62e84,0xffe26e]},
+  {id:34,name:'Escenario Pop GT',detail:'Roadster violeta perlado con arpa láser y parlantes de concierto.',chassis:0,colors:[0x7e38b8,0xffdf8e]},
+  {id:35,name:'Chimba Neón 4x4',detail:'Buggy urbano verde fosforescente con subwoofers y llamas.',chassis:1,colors:[0x19a848,0xb8ff5c]},
+  {id:36,name:'Kick Streamer GT',detail:'Superdeportivo negro mate con jaula verde neón y pantallas de chat.',chassis:0,colors:[0x17211b,0x53fc18]},
+  {id:37,name:'Mariachi Lowrider',detail:'Clásico negro con grabados dorados y trompetas cromadas.',chassis:2,colors:[0x231f2e,0xe8b954]},
+  {id:38,name:'Joya 21 GT',detail:'Coupé bianconero de ataque con máscara dorada en el capó.',chassis:0,colors:[0x1f202c,0xf7d368]},
+  {id:39,name:'Rolls Maiame Gold',detail:'Crucero presidencial chocolate y oro de 24 quilates con luces VIP.',chassis:2,colors:[0x6e3f1d,0xffe27a]},
+  {id:40,name:'Termo 10 Román',detail:'Kart azul y oro de potrero con termo gigante en el motor.',chassis:1,colors:[0x1d4899,0xf6c844]},
+  {id:41,name:'Metaverso VR Surf',detail:'Hover-pod blanco minimalista con anillos holográficos azules.',chassis:3,colors:[0xdbe4f0,0x38bdf8]}
 ];
 
 function buildSignatureKart(parent,pilot,{T,ell,box,round,pipe,sign,batchGroup}){
@@ -620,6 +629,106 @@ function buildSignatureKart(parent,pilot,{T,ell,box,round,pipe,sign,batchGroup})
       }
       orb(0,.78,-.56,.42,.24,.64,0x8ce2ff,'metal');
       cockpit(.98,-.18,.58);lamps(.48,.50,1.26);badge('MACH 2',.66,1.30,.68);
+      break;
+    }
+    case 33:{ // Set Fucsia TV (El Showman del Chisme)
+      wheelSet([.86,-1.12,.30,.28],[.92,.96,.34,.32],trim);
+      slab(0,.46,-.06,1.72,.38,2.68,.15,body);
+      for(const side of [-1,1]){
+        axle(side*.72,.96,.92,.05,.56,steel);
+        orb(side*.72,1.26,.92,.16,.16,.12,0xfff6b8,'light');
+        rear(side*.44,.42,1.34,trim);
+      }
+      cockpit(1.00,-.24);lamps(.56,.48,1.36);badge('CHISME',.64,1.39,.72);
+      break;
+    }
+    case 34:{ // Escenario Pop GT (La Diva Pop Guaraní)
+      wheelSet([.84,-1.08,.30,.28],[.90,.92,.34,.32],trim);
+      orb(0,.47,-.12,.84,.35,1.56,body);
+      for(const side of [-1,1]){
+        lapels(side*.64,.62,.68,[.36,.32,.96],side*.22,trim);
+        rear(side*.42,.44,1.28,0xffb8ff);
+      }
+      slab(0,.94,1.02,1.52,.11,.32,.05,trim);
+      cockpit(.98,-.22);lamps(.52,.50,1.30);badge('DIVA',.64,1.34,.56);
+      break;
+    }
+    case 35:{ // Chimba Neón 4x4 (El Parce Verde Neón)
+      wheelSet([.90,-1.04,.35,.33],[.96,.94,.39,.37],trim,'block');
+      slab(0,.52,-.02,1.80,.42,2.54,.14,body);
+      for(const side of [-1,1]){
+        beam(side*.88,.38,0,.07,.08,2.30,trim,'light');
+        axle(side*.60,.82,.96,.18,.12,ink,'z');
+        axle(side*.60,.82,1.03,.12,.06,trim,'z','light');
+        rear(side*.42,.42,1.28,trim);
+      }
+      cockpit(1.06,-.22);lamps(.56,.52,1.30);badge('MOR',.64,1.34,.52);
+      break;
+    }
+    case 36:{ // Kick Streamer GT (El Rey del Kick)
+      wheelSet([.88,-1.14,.31,.30],[.95,.92,.36,.36],trim);
+      slab(0,.44,-.06,1.76,.36,2.62,.14,body);
+      for(const side of [-1,1]){
+        beam(side*.86,.56,.10,.06,.24,2.10,trim,'light');
+        rear(side*.44,.40,1.30,trim);
+      }
+      slab(0,.94,1.04,1.66,.10,.36,.04,trim);
+      cockpit(.98,-.20);lamps(.54,.48,1.32);badge('KICK',.62,1.36,.56);
+      break;
+    }
+    case 37:{ // Mariachi Lowrider (El Forajido Mariachi)
+      wheelSet([.86,-1.12,.32,.30],[.92,.98,.35,.34],trim);
+      slab(0,.46,-.04,1.78,.40,2.74,.14,body);
+      slab(0,.32,0,1.86,.12,2.82,.05,trim);
+      for(const side of [-1,1]){
+        axle(side*.56,.88,.90,.09,.56,trim,'z');
+        axle(side*.56,.88,1.18,.17,.10,trim,'z');
+        rear(side*.42,.42,1.36,trim);
+      }
+      cockpit(1.02,-.24);lamps(.58,.48,1.38);badge('NORTE',.64,1.42,.66);
+      break;
+    }
+    case 38:{ // Joya 21 GT (La Joya Zurda 21)
+      wheelSet([.88,-1.14,.30,.30],[.94,.92,.35,.35],trim);
+      orb(0,.45,-.18,.78,.33,1.58,body);
+      beam(0,.63,-.20,.24,.04,2.10,white);
+      for(const side of [-1,1]){
+        lapels(side*.60,.52,.44,[.44,.22,1.12],side*.24,trim);
+        rear(side*.40,.40,1.26,trim);
+      }
+      slab(0,.92,1.02,1.58,.10,.34,.04,trim);
+      cockpit(.98,-.20);lamps(.52,.48,1.28);badge('21',.62,1.32,.44);
+      break;
+    }
+    case 39:{ // Rolls Maiame Gold (El Comandante Maiame)
+      wheelSet([.88,-1.18,.34,.31],[.92,1.02,.36,.34],trim);
+      slab(0,.52,-.04,1.82,.46,2.88,.12,body);
+      slab(0,.64,-1.38,.92,.36,.22,.05,trim);
+      for(const side of [-1,1]){
+        beam(side*.90,.58,-.04,.06,.12,2.62,trim);
+        rear(side*.48,.44,1.42,trim);
+      }
+      cockpit(1.08,-.24);lamps(.60,.52,1.44);badge('MAIAME',.68,1.48,.76);
+      break;
+    }
+    case 40:{ // Termo 10 Román (El Román del Mate)
+      wheelSet([.86,-1.02,.32,.30],[.92,.90,.36,.34],trim);
+      slab(0,.48,-.04,1.72,.40,2.50,.15,body);
+      beam(0,.69,-.04,1.74,.08,.74,trim);
+      axle(0,.92,.94,.26,.54,trim);
+      axle(0,1.22,.94,.20,.08,0xd93644);
+      for(const side of [-1,1])rear(side*.44,.42,1.24,trim);
+      cockpit(1.02,-.24);lamps(.54,.50,1.26);badge('ROMÁN',.64,1.30,.68);
+      break;
+    }
+    case 41:{ // Metaverso VR Surf (El Magnate Metaverso)
+      orb(0,.50,-.08,.82,.32,1.52,body);
+      for(const side of [-1,1]){
+        slab(side*.82,.44,.08,.32,.12,1.88,.06,trim,'light');
+        rear(side*.46,.42,1.22,trim);
+      }
+      orb(0,.72,-.72,.48,.18,.48,trim,'light');
+      cockpit(1.00,-.22);lamps(.50,.48,1.24);badge('META',.62,1.28,.56);
       break;
     }
   }

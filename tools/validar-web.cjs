@@ -19,7 +19,7 @@ function checkAsset(ref, base, label) {
   }
 }
 
-for (const name of ['index.html', 'rally.html', 'clasico.html', 'privacidad.html', 'creditos.html']) {
+for (const name of ['index.html', 'outrun.html', 'rally.html', 'clasico.html', 'privacidad.html', 'creditos.html']) {
   checkAsset(name, '/', 'Edición web');
   const filePath = path.join(root, name);
   if (!fs.existsSync(filePath)) continue;

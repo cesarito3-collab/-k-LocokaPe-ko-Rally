@@ -4,11 +4,16 @@ const GARAGE = [
   {name:'Fórmula Chispa', role:'Velocidad', ability:'Turbo', detail:'Más aceleración. El turbo es potente y dura poco.', speed:27, jump:570, cooldown:1.45, burst:.30, push:175, accent:'#ffc274'},
   {name:'Moto Volantín', role:'Saltos', ability:'Salto aéreo', detail:'Salta más alto. Usá el impulso en el aire para ganar altura.', speed:0, jump:619, cooldown:1.24, burst:.20, push:108, lift:305, accent:'#7bf6d8'},
   {name:'Camión Rompetramas', role:'Blindaje', ability:'Embestida', detail:'Una vida extra. La embestida dura más y atraviesa barricadas.', speed:-17, jump:574, armor:1, cooldown:1.9, burst:.44, push:130, accent:'#ff879e'},
-  {name:'Planeador Cometa', role:'Flotación', ability:'Planeo', detail:'Cae más despacio. El impulso sostiene el planeo sobre los huecos.', speed:-8, jump:567, gravity:.82, cooldown:1.7, burst:.44, push:110, accent:'#caa8ff'}
+  {name:'Planeador Cometa', role:'Flotación', ability:'Planeo', detail:'Cae más despacio. El impulso sostiene el planeo sobre los huecos.', speed:-8, jump:567, gravity:.82, cooldown:1.7, burst:.44, push:110, accent:'#caa8ff'},
+  {name:'Helicóptero Rasante', role:'Vuelo rasante', ability:'Turbina aérea', detail:'Sobrevuela baches comunes sin daño y cae suavemente.', speed:12, jump:610, gravity:.74, lift:260, flying:true, cooldown:1.40, burst:.34, push:135, accent:'#5eead4'},
+  {name:'Cuasi 4×4 ATV', role:'Todoterreno', ability:'Tracción 4×4', detail:'Inmune a charcos, barro y hielo. Salto ágil de rally.', speed:14, jump:596, noSlip:true, cooldown:1.35, burst:.32, push:148, accent:'#a3e635'},
+  {name:'Motosierra-Móvil', role:'Ataque rápido', ability:'Sierra Turbo', detail:'Dispara proyectiles un 35 % más seguido y corta barreras.', speed:21, jump:580, fastFire:true, cooldown:1.38, burst:.34, push:165, accent:'#fb923c'},
+  {name:'Tanque Blindado', role:'Artillería', ability:'Cañón Doble', detail:'+1 vida extra, orugas anti-hielo y proyectil doble pesado.', speed:-12, jump:560, armor:1, noSlip:true, heavyGun:true, cooldown:1.80, burst:.46, push:150, accent:'#94a3b8'}
 ];
 const CLASSIC_HANDLING = {name:'Clásico',ability:'Impulso',speed:0,jump:570,cooldown:1.6,burst:.28,push:150,accent:'#8ff4d8'};
 const assetURL = name => window.arcadeAssets?.[name] || './'+name;
 const STATIC_ART_PILOTS = 23;
+const STATIC_ART_VEHICLES = 4;
 const imageAssets = new Map();
 const generatedThumbs = new Map();
 
@@ -98,6 +103,104 @@ function makeProKartThumb(index) {
   return img;
 }
 
+function makeProVehicleThumb(index) {
+  const key = 'vehicle' + index;
+  if (generatedThumbs.has(key)) return generatedThumbs.get(key);
+  const spec = GARAGE[index] || GARAGE[0];
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 256;
+  const ctx = cv.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 256, 256);
+  bg.addColorStop(0, '#182c49');
+  bg.addColorStop(1, '#0b1526');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(128, 188, 92, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = spec.accent || '#5eead4';
+  if (index === 4) {
+    // Helicóptero Rasante
+    ctx.fillRect(36, 78, 184, 7);
+    ctx.fillRect(122, 82, 12, 26);
+    ctx.beginPath();
+    ctx.ellipse(116, 134, 62, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(164, 124, 58, 14);
+    ctx.fillStyle = '#bae6fd';
+    ctx.beginPath();
+    ctx.ellipse(94, 130, 30, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(64, 176);
+    ctx.lineTo(172, 176);
+    ctx.stroke();
+  } else if (index === 5) {
+    // Cuasi 4x4 ATV
+    ctx.beginPath();
+    ctx.roundRect(54, 108, 148, 42, 16);
+    ctx.fill();
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(92, 86, 14, 26);
+    ctx.fillRect(78, 82, 42, 8);
+    for (const wx of [76, 180]) {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(wx, 164, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(wx, 164, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (index === 6) {
+    // Motosierra-Móvil
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.roundRect(24, 128, 66, 20, 8);
+    ctx.fill();
+    ctx.fillStyle = spec.accent;
+    ctx.beginPath();
+    ctx.roundRect(78, 106, 140, 48, 16);
+    ctx.fill();
+    for (const wx of [98, 188]) {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(wx, 166, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(wx, 166, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // Tanque Blindado
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.roundRect(42, 142, 172, 40, 20);
+    ctx.fill();
+    ctx.fillStyle = spec.accent;
+    ctx.beginPath();
+    ctx.roundRect(54, 114, 146, 34, 12);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(88, 88, 76, 30, 10);
+    ctx.fill();
+    ctx.fillRect(28, 98, 68, 12);
+  }
+  ctx.fillStyle = '#fff5dc';
+  ctx.font = '900 20px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(spec.name.toUpperCase(), 128, 46, 232);
+  const img = new Image();
+  img.src = cv.toDataURL('image/png');
+  generatedThumbs.set(key, img);
+  return img;
+}
+
 function picture(file) {
   if (/^pilot\d+$/.test(file)) {
     const idx = Number(file.slice(5));
@@ -107,6 +210,10 @@ function picture(file) {
     const idx = Number(file.slice(9));
     if (idx >= STATIC_ART_PILOTS) return makeProKartThumb(idx);
   }
+  if (/^vehicle\d+$/.test(file)) {
+    const idx = Number(file.slice(7));
+    if (idx >= STATIC_ART_VEHICLES) return makeProVehicleThumb(idx);
+  }
   if (!imageAssets.has(file)) {
     const art = new Image();
     art.src = assetURL('art/'+file+'.webp');
@@ -115,14 +222,17 @@ function picture(file) {
   return imageAssets.get(file);
 }
 function readyArt(file) {
-  if (window.customAvatarImage && /^pilot\d+$/.test(file) && window.customAvatarSlot === Number(file.slice(5))) {
-    return window.customAvatarImage;
+  if (/^pilot\d+$/.test(file)) {
+    const slot = Number(file.slice(5));
+    if (window.customAvatarMap?.has(slot)) return window.customAvatarMap.get(slot);
+    if (window.customAvatarImage && window.customAvatarSlot === slot) return window.customAvatarImage;
   }
   const art = picture(file);
   return art.complete && art.naturalWidth ? art : null;
 }
 const pilotsArt = RUNNERS.map((_, i) => picture('pilot'+i));
-GARAGE.forEach((_, i) => {picture('vehicle'+i); picture('scenic'+i); picture('ridge'+i); picture('barrier'+i);});
+[0, 1, 2, 3].forEach(i => {picture('vehicle'+i); picture('scenic'+i); picture('ridge'+i); picture('barrier'+i);});
+for (let i = STATIC_ART_VEHICLES; i < GARAGE.length; i++) picture('vehicle'+i);
 
 // Árbitro estricto de canal único para voces: NUNCA permite superposición entre personajes y avisos ¡Jaque!
 let playingVoice = null;
@@ -186,6 +296,14 @@ function playVoice(index, line) {
   if (playingVoice) {
     try { playingVoice.pause(); playingVoice.currentTime = 0; } catch {}
   }
+  // Los pilotos 33..41 usan su jingle musical sintetizado para evitar peticiones 404 de audio
+  if (index >= 33) {
+    playingVoice = null;
+    playingVoiceKind = 'pilot';
+    pilotVoiceLockUntil = performance.now() + 1050;
+    if (typeof playPilotJingle === 'function') playPilotJingle(index);
+    return Promise.resolve();
+  }
   const audio = new Audio(assetURL('voice/'+index+'-'+line+'.mp3'));
   audio.volume = .84;
   playingVoice = audio;
@@ -238,8 +356,9 @@ function playRoadVoice(clip) {
 }
 
 function garageCar(x,y,vehicle,pilot,clock,grounded,boost,showroom=false){
-  const id=vehicle ?? 0, car=readyArt('vehicle'+id), portrait=readyArt('pilot'+pilot);
-  const kit=GARAGE[id], size=showroom?2.95:1.05, hover=id===3?Math.sin(clock*7)*2.5-4:0;
+  const id=vehicle ?? 0, baseId=id>=STATIC_ART_VEHICLES?[3,1,0,2][(id-STATIC_ART_VEHICLES)%4]:id;
+  const car=readyArt('vehicle'+baseId), portrait=readyArt('pilot'+pilot);
+  const kit=GARAGE[id]||GARAGE[0], size=showroom?2.95:1.05, hover=(id===3||id===4)?Math.sin(clock*7)*2.5-4:0;
   const lean=showroom?-.025:boost?-.10:grounded?Math.sin(clock*40)*.012:-.09;
   if(!car){
     character(x,y,pilot,clock,grounded,boost,showroom);
@@ -255,19 +374,19 @@ function garageCar(x,y,vehicle,pilot,clock,grounded,boost,showroom=false){
     const vapor=gradient(-102,-23,-20,-23,[[0,kit.accent+'00'],[.62,kit.accent+'8c'],[1,'#fff8e6']]);
     for(let j=0;j<4;j++)line(vapor,3-j*.4,[[-96+j*7,-12-j*7],[-39,-11-j*6]]);
   }
-  if(id===3){
+  if(id===3||id===4){
     oval(0,-3,52,9,'#997cf659');
     oval(0,-6,34,3,'#7bffdaab');
   }
   const w=showroom?139:108, unit=w/480;
-  const carY=-[289,272,296,235][id]*unit;
-  const seatX=([179,165,190,318][id]-240)*unit;
-  const seatY=carY+[119,126,110,134][id]*unit;
+  const carY=-[289,272,296,235][baseId]*unit;
+  const seatX=([179,165,190,318][baseId]-240)*unit;
+  const seatY=carY+[119,126,110,134][baseId]*unit;
   const headWidth=showroom?41:38;
-  if(portrait&&id!==2)c.drawImage(portrait,seatX-headWidth/2,seatY-headWidth*.82,headWidth,headWidth);
+  if(portrait&&baseId!==2)c.drawImage(portrait,seatX-headWidth/2,seatY-headWidth*.82,headWidth,headWidth);
   const artHeight=w*car.naturalHeight/car.naturalWidth;
   c.drawImage(car,-w/2,carY,w,artHeight);
-  if(id===2 && portrait){
+  if(baseId===2 && portrait){
     c.save();
     c.beginPath();c.roundRect(seatX-42*unit,seatY-25*unit,75*unit,40*unit,2);c.clip();
     c.globalAlpha=.92;c.drawImage(portrait,seatX-11,seatY-14,22,22);c.restore();

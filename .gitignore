@@ -9,9 +9,10 @@ android/keystore.properties
 *.jks
 *.keystore
 
-# Binarios pesados generados
+# Binarios pesados generados y bóveda histórica local (con fotos personales)
 LISTO-PLAY-STORE/*.aab
 LISTO-PLAY-STORE/*.apk
+BOVEDA-CAPITULOS/
 
 # Archivos locales del IDE / OS
 android/.gradle/

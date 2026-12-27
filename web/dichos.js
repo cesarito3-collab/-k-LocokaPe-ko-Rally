@@ -34,7 +34,16 @@ const DICHOS = [
   {gana:['¡Clipéalo, chat! ¡Victoria épica así de fácil!','Cien mil en vivo y ni un rasguño en el setup.'], pierde:['¡F en el chat por ese motoqueiro!','Me agarró lag justo frente a la barrera.']},
   {gana:['¡Nde bárbaro, nena! ¡Llegamos primero y ya somos tendencia!','Chisme caliente y podio asegurado.'], pierde:['¡Qué escándalo ese bache sin cartel!','Se me volaron los anteojos dorados en el salto.']},
   {gana:['¡Bbb...ueno, alegría total! ¡Chipa caliente y copa albirroja!','Garra guaraní en cada adelantamiento.'], pierde:['Paré a comprar chipa y me pasó la grúa.','Ese raudal me agarró sin salvavidas.']},
-  {gana:['¡Corte y queda! ¡Sin dobles de riesgo y a velocidad Mach 2!','Misión cumplida antes de que suene la claqueta.'], pierde:['El director pidió repetir la toma desde boxes.','Salté del avión bien, pero aterricé en el bache.']}
+  {gana:['¡Corte y queda! ¡Sin dobles de riesgo y a velocidad Mach 2!','Misión cumplida antes de que suene la claqueta.'], pierde:['El director pidió repetir la toma desde boxes.','Salté del avión bien, pero aterricé en el bache.']},
+  {gana:['¡Atendé lo que te digo, mi amor! ¡Primero en pista y tapa de revista!','El showman facturó fichas y dejó a todos hablando.'], pierde:['¡Qué papelón ese pozo sin iluminación!','Me distraje tirando una exclusiva en plena curva.']},
+  {gana:['¡Nota alta en la meta y disco de oro sobre ruedas!','Con este retorno perfecto nadie nos alcanza.'], pierde:['Se acopló el micrófono justo antes del salto.','Faltó ensayo de sonido en esa chicana.']},
+  {gana:['¡Mor, qué chimba de victoria! ¡Gafas verdes en lo más alto!','Puro flow neón de principio a fin.'], pierde:['Uy mor, ese bache estaba muy nea.','Se empañaron las gafas blancas con la bruma.']},
+  {gana:['¡Chat, coronamos en directo sin cortar la transmisión!','Récord de viewers y trofeo para el setup.'], pierde:['¡Ban al motoqueiro que se cruzó en el carril!','Se cayó el bitrate en la última horquilla.']},
+  {gana:['¡Con el sombrero bien puesto y serenata de campeón!','Sonó el mariachi turbo y abrieron paso.'], pierde:['El viento norteño me voló el sombrero en el puente.','Se rompió una cuerda en pleno derrape.']},
+  {gana:['¡Enganche de zurda, máscara de la Joya y directo al podio!','Donde pongo el ojo, pongo el mini-turbo.'], pierde:['Pegó en el travesaño del peaje y salió.','Me hicieron falta táctica entrando a boxes.']},
+  {gana:['¡MAIAMEEE! ¡Basta chicos, el Comandante maneja como un rey!','Chocolates dorados para toda la tribuna.'], pierde:['¡Sacá ese bache de ahí, carajo! ¡Cortaste toda la pista!','El Rolls pidió spa antes de cruzar la aduana.']},
+  {gana:['¡El hincha está feliz! Ganamos cuidando la pelota y el motor.','Un matecito tibio y paseo por el carril libre.'], pierde:['La cancha estaba pesada por el raudal.','Faltó pausa en la mitad del tramo.']},
+  {gana:['¡Baja latencia, cero parpadeos y victoria en el metaverso!','El algoritmo calculó el derrape al milímetro.'], pierde:['Cayó el servidor central en mitad de la curva.','Mi avatar chocó contra un bache analógico.']}
 ];
 
 function dichoDe(piloto, gano) {

@@ -20,14 +20,18 @@ const MEJORAS_GARAGE = [
   { id: 'motor', nombre: 'Turbo Inyección', icono: '⚡', desc: '+4 % vel. punta por nivel', base: 60 },
   { id: 'chasis', nombre: 'Chasis Anti-Bache', icono: '🛡️', desc: '−10 % daño mecánico por nivel', base: 70 },
   { id: 'nitro', nombre: 'Tanque Nitro', icono: '🔥', desc: '+10 % duración de turbo/derrape', base: 65 },
-  { id: 'iman', nombre: 'Imán de Fichas', icono: '🧲', desc: 'Atrae fichas cercanas en pista', base: 80 }
+  { id: 'iman', nombre: 'Imán de Fichas', icono: '🧲', desc: 'Atrae fichas cercanas en pista', base: 80 },
+  { id: 'armas', nombre: 'Armamento y Cañones', icono: '💥', desc: '+8 % cadencia/alcance · Nv.5 tiro doble', base: 75 }
 ];
 
 const CATALOGO_MISIONES = [
   { tipo: 'derrapes', meta: 6, premio: 75, texto: 'Hacé 6 derrapes con turbo' },
+  { tipo: 'derrapes', meta: 11, premio: 120, texto: 'Encadená 11 derrapes de rally' },
   { tipo: 'impactos', meta: 8, premio: 80, texto: 'Destruí 8 barreras con proyectiles' },
+  { tipo: 'impactos', meta: 14, premio: 130, texto: 'Demolé 14 obstáculos a cañonazos' },
   { tipo: 'acciones', meta: 16, premio: 90, texto: 'Sumá 16 acciones limpias de racha' },
   { tipo: 'fichas', meta: 90, premio: 85, texto: 'Juntá 90 fichas en pista' },
+  { tipo: 'fichas', meta: 150, premio: 135, texto: 'Recaudá 150 fichas para el Taller' },
   { tipo: 'rivales', meta: 5, premio: 95, texto: 'Hacé 5 pasadas de rebufo a rivales' },
   { tipo: 'tramos', meta: 2, premio: 100, texto: 'Completá 2 tramos sin abandonar' }
 ];
@@ -44,7 +48,7 @@ function cargarPerfil() {
     carreras: 0,
     victorias: 0,
     mejorRachaGlobal: 0,
-    tuning: { motor: 0, chasis: 0, nitro: 0, iman: 0 },
+    tuning: { motor: 0, chasis: 0, nitro: 0, iman: 0, armas: 0 },
     misionesDia: -1,
     misiones: [],
     regaloDia: -1,
@@ -53,7 +57,7 @@ function cargarPerfil() {
   };
   const guardado = load(PERFIL_KEY, null);
   perfil = Object.assign(base, guardado && typeof guardado === 'object' ? guardado : {});
-  perfil.tuning = Object.assign({ motor: 0, chasis: 0, nitro: 0, iman: 0 }, perfil.tuning || {});
+  perfil.tuning = Object.assign({ motor: 0, chasis: 0, nitro: 0, iman: 0, armas: 0 }, perfil.tuning || {});
   vibracionActiva = load('via.haptics', true) !== false;
   sincronizarMisionesHoy();
   return perfil;
@@ -137,14 +141,18 @@ function comprarMejoraGarage(id) {
 // para garantizar competencia 100 % justa y determinista.
 function bonosTuning(g) {
   if (!perfil || g?.target > 0 || g?.featured || g?.legacyRoute) {
-    return { vel: 0, blindaje: 1, nitro: 1, imanRadio: 0 };
+    return { vel: 0, blindaje: 1, nitro: 1, imanRadio: 0, cadencia: 1, alcance: 1, doble: false };
   }
   const t = perfil.tuning;
+  const nvArmas = t.armas || 0;
   return {
     vel: (t.motor || 0) * 11,
     blindaje: Math.max(0.5, 1 - (t.chasis || 0) * 0.10),
     nitro: 1 + (t.nitro || 0) * 0.10,
-    imanRadio: (t.iman || 0) > 0 ? 55 + t.iman * 28 : 0
+    imanRadio: (t.iman || 0) > 0 ? 55 + t.iman * 28 : 0,
+    cadencia: Math.max(0.60, 1 - nvArmas * 0.08),
+    alcance: 1 + nvArmas * 0.08,
+    doble: nvArmas >= 5
   };
 }
 
@@ -231,6 +239,7 @@ function duplicarBotinRecompensa(cantidad) {
 function guardarProgresoExpedicion(g) {
   if (!g?.world || g.stage < WORLD_OFFSET) return;
   save(EXPEDICION_KEY, {
+    v3: true,
     stage: g.stage,
     tier: g.tier,
     seed: g.seed,
@@ -263,6 +272,10 @@ function borrarProgresoExpedicion() {
 function leerProgresoExpedicion() {
   const p = load(EXPEDICION_KEY, null);
   if (!p || typeof p.stage !== 'number' || p.stage < WORLD_OFFSET || p.stage >= DISTRICTS.length) return null;
+  if (!p.v3 && p.ride === 4) {
+    p.ride = typeof SIGNATURE_RIDE === 'number' ? SIGNATURE_RIDE : 8;
+    p.v3 = true;
+  }
   return p;
 }
 
@@ -271,54 +284,159 @@ function vibrar(patron) {
   try { navigator.vibrate(patron); } catch {}
 }
 
-// Avatar fotográfico local en sesión (inspirado en AVATARES PERSONALIZADOS, 100 % en memoria del usuario)
+// Mapa de palabras clave para auto-asignar packs locales de fotos en memoria a los 42 pilotos
+const AVATAR_KEYWORDS = [
+  [0, ['MILEI', 'LEON', 'PELUCA', 'MOTOSIERRA']],
+  [1, ['MESSI', 'PULGA', 'LEO10']],
+  [2, ['CRISTIANO', 'CR7', 'BICHO', 'RONALDO']],
+  [3, ['TRUMP', 'DONALD']],
+  [4, ['PAPA', 'FRANCISCO']],
+  [5, ['CARTES', 'HC', 'TABACO']],
+  [6, ['LULA', 'BRASIL']],
+  [7, ['SANTI', 'PENA', 'PEÑA', 'TERERE']],
+  [8, ['BUKELE', 'NAYIB']],
+  [9, ['BIZARRAP', 'BZRP']],
+  [10, ['SHAKIRA', 'LOBA']],
+  [11, ['TAYLOR', 'SWIFT']],
+  [12, ['MUSK', 'ELON', 'TESLA']],
+  [13, ['BADBUNNY', 'BAD BUNNY', 'CONEJO']],
+  [14, ['EVO', 'ANDINO', 'CHASKI']],
+  [15, ['MADURO', 'BIGOTE']],
+  [16, ['PUTIN', 'OSO', 'RUSIA']],
+  [17, ['MARIO', 'FONTANERO', 'TUERCA']],
+  [18, ['IBAI', 'CUAC', 'STREAMER']],
+  [19, ['MBAPPE', 'TORTUGA', 'KYLIAN']],
+  [20, ['PELE', 'O REI', 'REY']],
+  [21, ['MARADONA', 'DIEGO', 'D10S']],
+  [22, ['RONALDINHO', 'DINHO', 'GAUCHO']],
+  [23, ['DIBU', 'MARTINEZ', 'ARQUERO']],
+  [24, ['COLAPINTO', 'FRANCO', '43']],
+  [25, ['KAROL', 'BICHOTA', 'BACHETA']],
+  [26, ['PESO PLUMA', 'PESOPLUMA', 'PLUMA']],
+  [27, ['HAALAND', 'VIKINGO', 'ERLING']],
+  [28, ['BEAN', 'POROTO', 'MRBEAN']],
+  [29, ['SPEED', 'SPREEN', 'STREAM']],
+  [30, ['WANDA', 'CHISME', 'COMADRE', 'MORIA']],
+  [31, ['ENCISO', 'ALMIRON', 'CHILAVERT', 'ALBIRROJO', 'PARAGUAY']],
+  [32, ['TOM CRUISE', 'CRUISE', 'DOBLE', 'MISION']],
+  [33, ['TONITO', 'TOÑITO', 'SHOWMAN', 'FARANDULA']],
+  [34, ['PATY', 'ORUE', 'DIVA', 'KCHAK', 'MARILINA', 'NADIA']],
+  [35, ['FEID', 'FERXXO', 'FERXO', 'PARCE']],
+  [36, ['WESTCOL', 'KICK', 'COSCU']],
+  [37, ['NODAL', 'FORAJIDO', 'MARIACHI']],
+  [38, ['DYBALA', 'JOYA', 'PAULO']],
+  [39, ['FORT', 'RICARDO', 'MAIAME', 'COMANDANTE']],
+  [40, ['RIQUELME', 'ROMAN', 'MATE']],
+  [41, ['ZUCKERBERG', 'ZUKERBER', 'MARK', 'META']]
+];
+
+function recortarImagenCircular(archivo) {
+  return new Promise((resolve, reject) => {
+    if (!archivo || archivo.size > 15 * 1024 * 1024) {
+      reject(new Error('size'));
+      return;
+    }
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => {
+      const recorte = document.createElement('canvas');
+      recorte.width = recorte.height = 256;
+      const ctx = recorte.getContext('2d');
+      const lado = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - lado) / 2;
+      const sy = (img.naturalHeight - lado) * 0.28;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(128, 128, 120, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(img, sx, Math.max(0, sy), lado, lado, 8, 8, 240, 240);
+      ctx.restore();
+      ctx.strokeStyle = '#ffce62';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(128, 128, 120, 0, Math.PI * 2);
+      ctx.stroke();
+      URL.revokeObjectURL(url);
+      const finalImg = new Image();
+      finalImg.onload = () => resolve(finalImg);
+      finalImg.onerror = () => reject(new Error('decode'));
+      finalImg.src = recorte.toDataURL('image/png');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('read'));
+    };
+    img.src = url;
+  });
+}
+
+function detectarSlotPorNombre(nombreArchivo) {
+  const limpio = String(nombreArchivo || '').toUpperCase().replace(/\.[^.]+$/, '');
+  const numDirecto = /^(\d{1,2})(?:\b|[-_ ])/.exec(limpio);
+  if (numDirecto) {
+    const idx = Number(numDirecto[1]);
+    if (idx >= 0 && idx < RUNNERS.length) return idx;
+  }
+  for (const [slot, claves] of AVATAR_KEYWORDS) {
+    if (slot < RUNNERS.length && claves.some(k => limpio.includes(k))) return slot;
+  }
+  for (let i = 0; i < RUNNERS.length; i++) {
+    const tokens = RUNNERS[i].name.toUpperCase().split(/\s+/).filter(w => w.length >= 4);
+    if (tokens.some(t => limpio.includes(t))) return i;
+  }
+  return -1;
+}
+
+// Avatar fotográfico local en sesión (100 % en memoria del usuario, sin subirse a servidores)
 function cargarAvatarPropio(archivo, pilotoActual, alTerminar) {
+  if (!window.customAvatarMap) window.customAvatarMap = new Map();
   if (!archivo) {
+    window.customAvatarMap.clear();
     window.customAvatarImage = null;
     window.customAvatarSlot = -1;
     if (alTerminar) alTerminar('');
     return;
   }
-  if (archivo.size > 15 * 1024 * 1024) {
-    if (alTerminar) alTerminar('Elegí una imagen menor a 15 MB.');
-    return;
+  recortarImagenCircular(archivo).then(finalImg => {
+    window.customAvatarMap.set(pilotoActual, finalImg);
+    window.customAvatarImage = finalImg;
+    window.customAvatarSlot = pilotoActual;
+    const botonPiloto = $('roster')?.children?.[pilotoActual]?.querySelector('img');
+    if (botonPiloto) botonPiloto.src = finalImg.src;
+    if (alTerminar) alTerminar('¡Tu foto quedó activa en ' + RUNNERS[pilotoActual].name + ' para esta sesión!');
+  }).catch(err => {
+    if (alTerminar) alTerminar(err?.message === 'size' ? 'Elegí una imagen menor a 15 MB.' : 'No se pudo leer esa imagen.');
+  });
+}
+
+async function cargarPackAvatares(archivos, pilotoActual, alTerminar) {
+  if (!archivos || !archivos.length) return;
+  if (!window.customAvatarMap) window.customAvatarMap = new Map();
+  let asignados = 0;
+  let libreCursor = 0;
+  for (const archivo of archivos) {
+    if (!archivo.type.startsWith('image/')) continue;
+    try {
+      const img = await recortarImagenCircular(archivo);
+      let slot = detectarSlotPorNombre(archivo.name);
+      if (slot < 0) {
+        if (archivos.length === 1) slot = pilotoActual;
+        else {
+          while (libreCursor < RUNNERS.length && window.customAvatarMap.has(libreCursor)) libreCursor++;
+          slot = libreCursor < RUNNERS.length ? libreCursor++ : pilotoActual;
+        }
+      }
+      window.customAvatarMap.set(slot, img);
+      const botonPiloto = $('roster')?.children?.[slot]?.querySelector('img');
+      if (botonPiloto) botonPiloto.src = img.src;
+      asignados++;
+    } catch {}
   }
-  const url = URL.createObjectURL(archivo);
-  const img = new Image();
-  img.onload = () => {
-    const recorte = document.createElement('canvas');
-    recorte.width = recorte.height = 256;
-    const ctx = recorte.getContext('2d');
-    const lado = Math.min(img.naturalWidth, img.naturalHeight);
-    const sx = (img.naturalWidth - lado) / 2;
-    const sy = (img.naturalHeight - lado) * 0.35;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(128, 128, 120, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(img, sx, Math.max(0, sy), lado, lado, 8, 8, 240, 240);
-    ctx.restore();
-    ctx.strokeStyle = '#ffce62';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(128, 128, 120, 0, Math.PI * 2);
-    ctx.stroke();
-    URL.revokeObjectURL(url);
-    const finalImg = new Image();
-    finalImg.onload = () => {
-      window.customAvatarImage = finalImg;
-      window.customAvatarSlot = pilotoActual;
-      const botonPiloto = $('roster')?.children?.[pilotoActual]?.querySelector('img');
-      if (botonPiloto) botonPiloto.src = finalImg.src;
-      if (alTerminar) alTerminar('¡Tu foto quedó activa en ' + RUNNERS[pilotoActual].name + ' para esta sesión!');
-    };
-    finalImg.src = recorte.toDataURL('image/png');
-  };
-  img.onerror = () => {
-    URL.revokeObjectURL(url);
-    if (alTerminar) alTerminar('No se pudo leer esa imagen.');
-  };
-  img.src = url;
+  if (alTerminar) {
+    alTerminar(asignados > 0
+      ? `¡Pack cargado en memoria! ${asignados} foto${asignados === 1 ? '' : 's'} asignada${asignados === 1 ? '' : 's'} a tus pilotos.`
+      : 'No se encontraron imágenes válidas en la selección.');
+  }
 }
 
 function renderizarPanelViral() {

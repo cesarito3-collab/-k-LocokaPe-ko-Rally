@@ -33,7 +33,16 @@ const RUNNERS = [
   {name:'El Rey del Stream',crew:'Virales',intro:'Graba en vivo a 300 km/h y le pide al chat que ponga F por cada bache.',skin:0xda9b77,hair:0x24212e,jersey:'#1f2c2a',trim:'#52ff7f',style:'dj',jaw:15,glasses:0x4dff82,face:[17,22]},
   {name:'La Comadre del Chisme',crew:'Virales',intro:'Llega con gafas doradas, primicia caliente y cero respeto al semáforo.',skin:0xe5a480,hair:0x3c222e,jersey:'#b53b6e',trim:'#ffd873',style:'chorus',jaw:14,glasses:0xd8a84e,face:[17,22]},
   {name:'El Rayo Albirrojo',crew:'Virales',intro:'Alegría guaraní, sonrisa gigante y chipa caliente en la guantera.',skin:0xd4916a,hair:0x251e28,jersey:'#d93644',trim:'#f7f8ff',style:'wave',jaw:15,face:[18,22]},
-  {name:'El Doble de Acción',crew:'Virales',intro:'Se cuelga de un avión antes del desayuno y corre sin dobles de riesgo.',skin:0xe0a17c,hair:0x3c2c28,jersey:'#3d4b42',trim:'#f2ba68',style:'aviator',jaw:17,glasses:0x2e3545,face:[18,23]}
+  {name:'El Doble de Acción',crew:'Virales',intro:'Se cuelga de un avión antes del desayuno y corre sin dobles de riesgo.',skin:0xe0a17c,hair:0x3c2c28,jersey:'#3d4b42',trim:'#f2ba68',style:'aviator',jaw:17,glasses:0x2e3545,face:[18,23]},
+  {name:'El Showman del Chisme',crew:'Show TV',intro:'Saco fucsia, gafas brillantes y primicia explosiva antes de cada curva.',skin:0xda9872,hair:0x281f2a,jersey:'#d62e84',trim:'#ffe26e',style:'aviator',jaw:15,beard:0x2e222b,glasses:0xffd45e,face:[18,22]},
+  {name:'La Diva Pop Guaraní',crew:'Escena',intro:'Canta una nota alta en la recta y deja vibrando todos los espejos.',skin:0xe8aa86,hair:0x583327,jersey:'#7e38b8',trim:'#ffdf8e',style:'chorus',jaw:13,eyes:0x4b362e,face:[17,22]},
+  {name:'El Parce Verde Neón',crew:'Escena',intro:'Gorra para atrás, gafas blancas con verde fosforescente y perreo en quinta.',skin:0xd99b74,hair:0x262129,jersey:'#1aa84a',trim:'#b6ff5e',style:'aviator',jaw:15,beard:0x362825,glasses:0xf4fff6,face:[18,22]},
+  {name:'El Rey del Kick',crew:'Show TV',intro:'Prende stream desde el asfalto con cadena brillante y turbo sin filtro.',skin:0xd79a76,hair:0x211e26,jersey:'#18241d',trim:'#53fc18',style:'dj',jaw:16,glasses:0x53fc18,face:[18,22]},
+  {name:'El Forajido Mariachi',crew:'Escena',intro:'Sombrero norteño bien calado, guitarra cromada y serenata a 280 por hora.',skin:0xd18e67,hair:0x261e24,jersey:'#231f2e',trim:'#e8b954',style:'bucket',jaw:15,beard:0x2d2328,face:[18,22]},
+  {name:'La Joya Zurda 21',crew:'Cancha',intro:'Engancha hacia adentro, clava el turbo al ángulo y festeja con máscara.',skin:0xe7ab88,hair:0x2c2228,jersey:'#1d1d29',trim:'#f7d368',style:'crest',jaw:14,eyes:0x466d85,face:[17,22]},
+  {name:'El Comandante Maiame',crew:'Show TV',intro:'Lentes oscuros en plena noche, tapado dorado y destino directo a Maiame.',skin:0xd89464,hair:0x1b171f,jersey:'#78441e',trim:'#ffe27a',style:'crest',jaw:19,beard:0x1e1922,glasses:0x241f30,face:[19,23]},
+  {name:'El Román del Mate',crew:'Leyendas',intro:'Ceba tranquilo en plena horquilla, pisa la pelota y maneja el ritmo del tramo.',skin:0xd4946e,hair:0x1e1b24,jersey:'#1d4899',trim:'#f6c844',style:'mate',jaw:16,face:[18,23]},
+  {name:'El Magnate Metaverso',crew:'Show TV',intro:'Remera gris idéntica los siete días, visor holográfico y cero parpadeos.',skin:0xf1bfa0,hair:0x8c5538,jersey:'#4b5563',trim:'#38bdf8',style:'rocket',jaw:14,eyes:0x4f7ba3,face:[17,23]}
 ];
 RUNNERS.forEach((pilot,index)=>{if(WORLD_PILOT_NAMES[index])pilot.name=WORLD_PILOT_NAMES[index];});
 

@@ -178,7 +178,7 @@ const WORLD_STAGES = RAW_WORLD_STAGES.map(([name,theme,sky,terrain,low,arch,tall
 
 const WORLD_OFFSET=5;
 
-// 33 pilotos 100 % satíricos y ficticios (sin marcas registradas ni nombres reales)
+// 42 pilotos 100 % satíricos y ficticios (sin marcas registradas ni nombres reales)
 const WORLD_PILOT_NAMES=[
   'Rayo Guaraní','Don Gambeta Ashá','El Saltarín 77','El León de la Sierra','Monseñor de Boxes',
   'Don Cinta Inaugural','El Patrón del Espresso','Tereré Primero','Don Modo Avión','DJ Botonera',
@@ -186,7 +186,9 @@ const WORLD_PILOT_NAMES=[
   'Don Barba de la Tribuna','Conde Escarcha','Bigote de Fuego','Don Jopo Pato','La Tortuga Comandante',
   'El Rey Tres Coronas','Zurda Cósmica 10','Mago de la Carretilla',
   'El Guante Dibuja','El Pibe del Alerón','La Reina Bacheta','El Compa Pluma Veloz','El Vikingo del Gol',
-  'Mr. Poroto','El Rey del Stream','La Comadre del Chisme','El Rayo Albirrojo','El Doble de Acción'
+  'Mr. Poroto','El Rey del Stream','La Comadre del Chisme','El Rayo Albirrojo','El Doble de Acción',
+  'El Showman del Chisme','La Diva Pop Guaraní','El Parce Verde Neón','El Rey del Kick','El Forajido Mariachi',
+  'La Joya Zurda 21','El Comandante Maiame','El Román del Mate','El Magnate Metaverso'
 ];
 
 // Frases originales parófonas (se muestran con aclaración explícita de parodia ficticia)
@@ -199,7 +201,10 @@ const WORLD_SHOT_LINES=[
   '¡De bicicleta y tres coronas!','¡Con la zurda cósmica, papá!','¡Carretilla y derrape total!',
   '¡Guantazo volador, mirá cómo te como!','¡Alerón exprés a trescientos por hora!','¡Corazón turbo de la Bacheta!','¡Ahí te va el tumbado de oro, compa!',
   '¡Cañonazo vikingo directo a la barrera!','¡Osito volador al rescate!','¡Teclado gamer volando por el carril!','¡Micrófono del escándalo a fondo!',
-  '¡Pelotazo albirrojo con olor a chipa!','¡Claqueta supersónica en camino!'
+  '¡Pelotazo albirrojo con olor a chipa!','¡Claqueta supersónica en camino!',
+  '¡Atendé la primicia explosiva, mi amor!','¡Nota aguda que rompe el radar!','¡Mor, qué chimba de turbo verde!','¡Prendimos stream a fondo sin freno!',
+  '¡Sombrerazo norteño en plena curva!','¡Máscara de la Joya directo al ángulo!','¡MAIAMEEE! ¡Chocolates dorados a la pista!','¡Un matecito caliente y pase filtrado!',
+  '¡Lanzando visor VR al metaverso!'
 ];
 
 const VOICE_SUBTITLES = {
@@ -232,7 +237,25 @@ const VOICE_SUBTITLES = {
   '31-0': '«¡Bbb...ueno, alegría total! ¡Chipa caliente y pie a fondo!»',
   '31-2': '«¡Golazo en la meta y fiesta albirroja!»',
   '32-0': '«¡Sin dobles de riesgo! ¡Despegamos a velocidad supersónica!»',
-  '32-2': '«¡Corte y queda! ¡Toma perfecta en primer lugar!»'
+  '32-2': '«¡Corte y queda! ¡Toma perfecta en primer lugar!»',
+  '33-0': '«¡Atendé lo que te digo, mi amor! ¡Abrid paso al showman!»',
+  '33-2': '«¡Exclusiva nacional: llegamos primeros y con glamour!»',
+  '34-0': '«¡Probando sonido, un-dos! ¡Voz guaraní a máxima potencia!»',
+  '34-2': '«¡Ovación de pie y concierto dorado en la meta!»',
+  '35-0': '«¡Mor, ponete las gafas verdes que salimos con turbo!»',
+  '35-2': '«¡Qué chimba de carrera, coronamos el podio!»',
+  '36-0': '«¡Prendimos directo sin filtro! ¡Miren cómo paso a todos!»',
+  '36-2': '«¡Récord de espectadores y primer puesto en vivo!»',
+  '37-0': '«¡Ajusten el sombrero que hoy ruge el mariachi turbo!»',
+  '37-2': '«¡Serenata en el podio y polvareda en la recta!»',
+  '38-0': '«¡Zurda de cristal y máscara lista para la primera curva!»',
+  '38-2': '«¡Clavada al ángulo y festejo de la Joya en la meta!»',
+  '39-0': '«¡MAIAMEEE! ¡Basta chicos, yo manejo este bólido dorado!»',
+  '39-2': '«¡Cortaste toda la pista! ¡Victoria del Comandante!»',
+  '40-0': '«¡El hincha está feliz! Un matecito y cuidemos el carril.»',
+  '40-2': '«¡La ruta es el patio de casa, ganamos jugando!»',
+  '41-0': '«¡Inicializando metaverso vial! ¡Baja latencia y turbo total!»',
+  '41-2': '«¡Algoritmo optimizado: primer lugar confirmado!»'
 };
 
 const premiumFuelStop=index=>Boolean(WORLD_STAGES[index]?.premium);
