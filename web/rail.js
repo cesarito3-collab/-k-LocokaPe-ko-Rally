@@ -663,12 +663,19 @@ function buildRailScene(){
     let n=seed>>>0;
     return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
   };
+  // Rampa de sombreado de 4 tonos: look cel-shading tipo Mario Kart / Fortnite (colores vivos, sombras por bandas)
+  const toonRamp=(()=>{
+    const data=new Uint8Array([105,105,105,255,170,170,170,255,225,225,225,255,255,255,255,255]);
+    const ramp=new T.DataTexture(data,4,1,T.RGBAFormat);
+    ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.generateMipmaps=false;ramp.needsUpdate=true;
+    return ramp;
+  })();
   function paint(color,kind='satin'){
     const id=kind+color;
     if(!material.has(id)){
       material.set(id,bendMaterial(kind==='light'?
         new T.MeshBasicMaterial({color,toneMapped:false}):
-        new T.MeshStandardMaterial({color,roughness:kind==='rubber'?.9:.54,metalness:kind==='metal'?.38:.07})));
+        new T.MeshToonMaterial({color,gradientMap:toonRamp})));
     }
     return material.get(id);
   }
@@ -1277,7 +1284,7 @@ function buildRailScene(){
     const day=district.daylight;
     isNightDistrict=!day;
     scene.fog.density=day?.0105:.0135;
-    renderer.toneMappingExposure=day?1.08:1.32;
+    renderer.toneMappingExposure=day?1.16:1.32;
     ambient.color.setHex(day?0xd2edff:0xbdd5ff);
     ambient.groundColor.setHex(day?0x75a35b:0x5f2449);
     ambient.intensity=day?1.94:2.15;
@@ -1294,6 +1301,31 @@ function buildRailScene(){
   const beamGeo=new T.ConeGeometry(.68,4.6,12,1,true);
   beamGeo.rotateX(Math.PI/2);
   const modelKit={T,ell,box,round,pipe,sign,batchGroup};
+  // Contorno de tinta (casco invertido) para el kart y el vehículo: estilo dibujo animado de consola
+  const outlineMat=new T.MeshBasicMaterial({color:0x160f2e,side:T.BackSide});
+  outlineMat.visible=hdQuality;
+  function addOutlines(root,grow=1.065){
+    const list=[];
+    root.traverse(o=>{
+      if(o.isMesh&&!o.isInstancedMesh&&!o.userData.noOutline&&o.material&&o.material.isMeshToonMaterial)list.push(o);
+    });
+    for(const m of list){
+      const o=new T.Mesh(m.geometry,outlineMat);
+      o.position.copy(m.position);o.quaternion.copy(m.quaternion);
+      o.scale.copy(m.scale).multiplyScalar(grow);
+      o.userData.noOutline=true;m.parent.add(o);
+    }
+    return list.length;
+  }
+  // Capas de pantalla: viñeta y líneas de velocidad (solo en gráficos HD)
+  const gfxHost=el.parentElement;
+  let speedFx=null, speedFxValue=-1;
+  if(gfxHost){
+    const vignette=document.createElement('div');vignette.id='vignette';vignette.setAttribute('aria-hidden','true');
+    speedFx=document.createElement('div');speedFx.id='speedfx';speedFx.setAttribute('aria-hidden','true');
+    gfxHost.insertBefore(vignette,el.nextSibling);gfxHost.insertBefore(speedFx,vignette.nextSibling);
+    gfxHost.classList.toggle('gfx-hd',hdQuality);
+  }
   function addHeadlightBeams(parent,span=.54,y=.46,z=-1.35){
     const beams=new T.Group();
     for(const side of [-1,1]){
@@ -2107,6 +2139,8 @@ function buildRailScene(){
   function setQuality(hd){
     hdQuality=Boolean(hd);
     camWidth=0;
+    outlineMat.visible=hdQuality;
+    gfxHost?.classList.toggle('gfx-hd',hdQuality);
     skyDome.visible=hdQuality;
     weatherPoints.visible=hdQuality&&weatherMode!=='';
   }
@@ -2138,7 +2172,7 @@ function buildRailScene(){
     const id=vehicle<0?0:vehicle, match=id+':'+pilot;
     if(match!==modelKey){
       if(model){scene.remove(model.g,model.shadow);}
-      model=car(id,pilot);scene.add(model.g);modelKey=match;
+      model=car(id,pilot);addOutlines(model.g);scene.add(model.g);modelKey=match;
     }
     const dt=Math.max(0,Math.min(.045,time-lastFrame));
     lastFrame=time;
@@ -2183,6 +2217,8 @@ function buildRailScene(){
     targetX+=(px-targetX)*Math.min(dt*7.5,1);
     const narrow=camera.aspect<.83;
     const speedRatio=menu?0:clamp(((gameState.roadSpeed||250)-220)/220,0,1.2);
+    const speedFxTarget=menu?0:clamp(speedRatio*.5+(active?.5:0)+(drifting?.12:0),0,1);
+    if(speedFx&&Math.abs(speedFxTarget-speedFxValue)>.02){speedFxValue=speedFxTarget;speedFx.style.opacity=speedFxTarget.toFixed(2);}
     const desiredFov=(narrow?64:56)+speedRatio*5+(active?9:drifting?3.5:0);
     if(Math.abs(camera.fov-desiredFov)>.04){
       camera.fov+=(desiredFov-camera.fov)*Math.min(1,dt*9.5);

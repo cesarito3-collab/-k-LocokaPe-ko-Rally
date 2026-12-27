@@ -208,3 +208,16 @@ html[data-platform=android] main,html[data-platform=ios] main{padding-bottom:64p
   #controls button{min-height:42px;font-size:11px}
   #voice-subtitle{bottom:70px}
 }
+
+/* v3.1 · Look consola: viñeta, líneas de velocidad y gradación de color (solo Gráficos HD) */
+#vignette,#speedfx{position:absolute;inset:0;z-index:2;pointer-events:none;display:none}
+#vignette{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 56%,rgba(14,8,40,.40) 100%)}
+#speedfx{inset:-8%;opacity:0;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,0) 0deg 5deg,rgba(255,255,255,.60) 5.4deg 5.9deg,rgba(255,255,255,0) 6.3deg 11deg);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 46%,transparent 36%,#000 90%);
+  mask-image:radial-gradient(ellipse at 50% 46%,transparent 36%,#000 90%);
+  animation:speedshimmer .2s steps(1) infinite}
+@keyframes speedshimmer{0%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
+.gfx-hd #vignette,.gfx-hd #speedfx{display:block}
+.gfx-hd #depth{filter:saturate(1.24) contrast(1.07) brightness(1.03)}
+@media (prefers-reduced-motion:reduce){#speedfx{animation:none}}
