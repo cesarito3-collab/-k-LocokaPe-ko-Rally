@@ -13,6 +13,8 @@ const GARAGE = [
 const CLASSIC_HANDLING = {name:'Clásico',ability:'Impulso',speed:0,jump:570,cooldown:1.6,burst:.28,push:150,accent:'#8ff4d8'};
 const assetURL = name => window.arcadeAssets?.[name] || './'+name;
 const STATIC_ART_PILOTS = 23;
+// Pilotos cuyo arte se dibuja como caricatura original (sin fotos reales)
+const GENERATED_ART_PILOTS = new Set([10, 19]);
 const STATIC_ART_VEHICLES = 4;
 const imageAssets = new Map();
 const generatedThumbs = new Map();
@@ -204,11 +206,11 @@ function makeProVehicleThumb(index) {
 function picture(file) {
   if (/^pilot\d+$/.test(file)) {
     const idx = Number(file.slice(5));
-    if (idx >= STATIC_ART_PILOTS) return makeProPortrait(idx);
+    if (idx >= STATIC_ART_PILOTS || GENERATED_ART_PILOTS.has(idx)) return makeProPortrait(idx);
   }
   if (/^signature\d+$/.test(file)) {
     const idx = Number(file.slice(9));
-    if (idx >= STATIC_ART_PILOTS) return makeProKartThumb(idx);
+    if (idx >= STATIC_ART_PILOTS || GENERATED_ART_PILOTS.has(idx)) return makeProKartThumb(idx);
   }
   if (/^vehicle\d+$/.test(file)) {
     const idx = Number(file.slice(7));

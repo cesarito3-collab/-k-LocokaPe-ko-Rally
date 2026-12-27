@@ -1,9 +1,9 @@
 'use strict';
-const CACHE='gran-carrera-distrito-caos-viral-8';
+const CACHE='gran-carrera-distrito-caos-viral-9';
 const SHELL=[
   './','./index.html','./outrun.html','./via.css','./via.js','./driving-audio.js','./race-music.js','./race-service.js','./race-challenge.js','./progreso-viral.js','./anuncios-config.js','./anuncios.js','./dichos.js','./world-tour.js','./faces.js','./garage.js','./likeness-data.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./living-obstacles.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest',
   './privacidad.html','./creditos.html',
-  './art/likeness10.webp','./art/likeness11.webp','./art/likeness12.webp','./art/likeness13.webp','./art/likeness14.webp','./art/likeness15.webp','./art/likeness16.webp','./art/likeness17.webp','./art/likeness18.webp','./art/likeness19.webp','./art/likeness5.webp','./art/likeness6.webp','./art/likeness7.webp','./art/likeness8.webp','./art/likeness9.webp',
+  './art/likeness11.webp','./art/likeness12.webp','./art/likeness13.webp','./art/likeness14.webp','./art/likeness15.webp','./art/likeness16.webp','./art/likeness17.webp','./art/likeness18.webp','./art/likeness5.webp','./art/likeness6.webp','./art/likeness7.webp','./art/likeness8.webp','./art/likeness9.webp',
   './voice/control.mp3','./voice/alerta-bache.mp3','./voice/alerta-zorro.mp3',
   './voice/jaque-bache.mp3','./voice/jaque-pinguino.mp3','./voice/jaque-hielo.mp3','./voice/jaque-zorro.mp3','./voice/jaque-caminera.mp3','./voice/jaque-radar.mp3','./voice/jaque-control.mp3','./voice/jaque-moto.mp3','./voice/jaque-vaca.mp3',
   './voice/jaque-raudal.mp3','./voice/jaque-catarata.mp3','./voice/jaque-derrumbe.mp3','./voice/jaque-aduana.mp3',
@@ -16,7 +16,7 @@ const SHELL=[
     './art/vehicle'+i+'.webp','./art/scenic'+i+'.webp','./art/ridge'+i+'.webp','./art/barrier'+i+'.webp'
   ]),
   ...Array.from({length:23},(_,i)=>[
-    './art/pilot'+i+'.webp','./art/signature'+i+'.webp',
+    ...([10,19].includes(i)?[]:['./art/pilot'+i+'.webp','./art/signature'+i+'.webp']),
     ...[0,1,2,3,4].map(j=>'./voice/'+i+'-'+j+'.mp3')
   ]).flat(),
   ...Array.from({length:10},(_,k)=>
