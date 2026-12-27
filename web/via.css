@@ -218,6 +218,6 @@ html[data-platform=android] main,html[data-platform=ios] main{padding-bottom:64p
   mask-image:radial-gradient(ellipse at 50% 46%,transparent 36%,#000 90%);
   animation:speedshimmer .2s steps(1) infinite}
 @keyframes speedshimmer{0%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
-.gfx-hd #vignette,.gfx-hd #speedfx{display:block}
-.gfx-hd #depth{filter:saturate(1.24) contrast(1.07) brightness(1.03)}
+.gfx-hd #speedfx{display:block}
+/* gradación de color y viñeta ahora en el shader de postproceso */
 @media (prefers-reduced-motion:reduce){#speedfx{animation:none}}

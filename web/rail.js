@@ -663,19 +663,12 @@ function buildRailScene(){
     let n=seed>>>0;
     return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
   };
-  // Rampa de sombreado de 4 tonos: look cel-shading tipo Mario Kart / Fortnite (colores vivos, sombras por bandas)
-  const toonRamp=(()=>{
-    const data=new Uint8Array([105,105,105,255,170,170,170,255,225,225,225,255,255,255,255,255]);
-    const ramp=new T.DataTexture(data,4,1,T.RGBAFormat);
-    ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.generateMipmaps=false;ramp.needsUpdate=true;
-    return ramp;
-  })();
   function paint(color,kind='satin'){
     const id=kind+color;
     if(!material.has(id)){
       material.set(id,bendMaterial(kind==='light'?
         new T.MeshBasicMaterial({color,toneMapped:false}):
-        new T.MeshToonMaterial({color,gradientMap:toonRamp})));
+        new T.MeshStandardMaterial({color,roughness:kind==='rubber'?.88:kind==='metal'?.30:.48,metalness:kind==='metal'?.62:.06,envMapIntensity:kind==='metal'?1.3:.85})));
     }
     return material.get(id);
   }
@@ -1272,6 +1265,94 @@ function buildRailScene(){
   }
 
   const segments=new T.Group();scene.add(segments);
+  // ---- v3.2 Realismo: sombras reales, reflejos (IBL), bloom HDR y gradación de color ----
+  const hdrOK=renderer.capabilities.isWebGL2&&(renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float'));
+  const pmrem=new T.PMREMGenerator(renderer);
+  let envTarget=null, envTex=null, envDistrict=-1, baseAmbient=2.15, postEnabled=true, poolShadowed=false;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const shadowSize=window.innerWidth<700?1024:2048;
+  key.shadow.mapSize.set(shadowSize,shadowSize);
+  Object.assign(key.shadow.camera,{left:-11,right:11,top:13,bottom:-13,near:1,far:46});
+  key.shadow.bias=-.0004;key.shadow.normalBias=.04;key.shadow.radius=3.2;
+  scene.add(key.target);
+  function prepareCaster(root){
+    root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial)o.castShadow=true;});
+  }
+  function buildEnvironment(district){
+    const day=Boolean(district.daylight);
+    const env=new T.Scene();
+    const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
+      uniforms:{top:{value:new T.Color(district.sky)},horizon:{value:new T.Color(district.fog)},
+        ground:{value:new T.Color(day?0x6f8f55:0x2a1c3d)},sun:{value:new T.Color(day?0xfff1d0:0xffa66a)},boost:{value:day?1.55:1.15}},
+      vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:'uniform vec3 top,horizon,ground,sun;uniform float boost;varying vec3 d;void main(){float h=d.y;vec3 c=h>0.0?mix(horizon,top,pow(h,.55)):mix(horizon,ground,pow(-h,.4));float s=pow(max(dot(normalize(d),normalize(vec3(-.45,.55,.7))),0.0),48.0);c+=sun*s*4.0;gl_FragColor=vec4(c*boost,1.0);}'});
+    const dome=new T.Mesh(new T.SphereGeometry(50,32,16),mat);
+    env.add(dome);
+    const rt=pmrem.fromScene(env,.02);
+    dome.geometry.dispose();mat.dispose();
+    if(envTarget)envTarget.dispose();
+    envTarget=rt;
+    return rt.texture;
+  }
+  function applyRealism(){
+    key.castShadow=hdQuality;
+    if(hdQuality){
+      if(shownDistrict>=0&&envDistrict!==shownDistrict){envTex=buildEnvironment(DISTRICTS[shownDistrict]);envDistrict=shownDistrict;}
+      scene.environment=envTex;
+      ambient.intensity=baseAmbient*(envTex?(isNightDistrict?.62:.45):1);
+      renderer.toneMappingExposure=isNightDistrict?1.28:.86;
+    }else{
+      renderer.toneMappingExposure=isNightDistrict?1.32:1.16;
+      scene.environment=null;
+      ambient.intensity=baseAmbient;
+      key.position.set(-6,14,8);key.target.position.set(0,0,0);
+    }
+  }
+  const post={rt:null,a:null,b:null,w:0,h:0};
+  const quadScene=new T.Scene(), quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+  const quadVS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
+  const quadMat=(uniforms,frag)=>new T.ShaderMaterial({uniforms,vertexShader:quadVS,fragmentShader:frag,depthTest:false,depthWrite:false});
+  const brightMat=quadMat({tex:{value:null},threshold:{value:1}},
+    'uniform sampler2D tex;uniform float threshold;varying vec2 vUv;void main(){vec3 c=texture2D(tex,vUv).rgb;float l=max(max(c.r,c.g),c.b);float k=clamp((l-threshold)/.7,0.0,1.0);k=k*k*(3.0-2.0*k);gl_FragColor=vec4(c*k,1.0);}');
+  const blurMat=quadMat({tex:{value:null},dir:{value:new T.Vector2(1,0)}},
+    'uniform sampler2D tex;uniform vec2 dir;varying vec2 vUv;void main(){vec3 s=texture2D(tex,vUv).rgb*.227027;s+=(texture2D(tex,vUv+dir*1.3846).rgb+texture2D(tex,vUv-dir*1.3846).rgb)*.316216;s+=(texture2D(tex,vUv+dir*3.2308).rgb+texture2D(tex,vUv-dir*3.2308).rgb)*.070270;gl_FragColor=vec4(s,1.0);}');
+  const compMat=quadMat({tScene:{value:null},tBloom:{value:null},strength:{value:.5}},
+    'uniform sampler2D tScene,tBloom;uniform float strength;varying vec2 vUv;void main(){vec3 c=texture2D(tScene,vUv).rgb+texture2D(tBloom,vUv).rgb*strength;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);float v=smoothstep(.98,.34,distance(vUv,vec2(.5,.47)));c*=mix(.74,1.0,v);gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}');
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),compMat);
+  quad.frustumCulled=false;quadScene.add(quad);
+  const blurSize=new T.Vector2();
+  function ensurePost(){
+    const size=renderer.getDrawingBufferSize(new T.Vector2());
+    if(post.rt&&post.w===size.x&&post.h===size.y)return;
+    for(const t of [post.rt,post.a,post.b])t?.dispose();
+    const type=hdrOK?T.HalfFloatType:T.UnsignedByteType;
+    post.rt=new T.WebGLRenderTarget(size.x,size.y,{type,samples:size.x<900?2:4,depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+    const bw=Math.max(2,size.x>>2), bh=Math.max(2,size.y>>2);
+    const small=()=>new T.WebGLRenderTarget(bw,bh,{type,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+    post.a=small();post.b=small();post.w=size.x;post.h=size.y;blurSize.set(bw,bh);
+  }
+  function pass(material,target){
+    quad.material=material;
+    renderer.setRenderTarget(target);
+    renderer.render(quadScene,quadCam);
+  }
+  function renderWithPost(sceneObj,cam){
+    ensurePost();
+    renderer.setRenderTarget(post.rt);
+    renderer.render(sceneObj,cam);
+    brightMat.uniforms.tex.value=post.rt.texture;
+    brightMat.uniforms.threshold.value=isNightDistrict?.85:2.4;
+    pass(brightMat,post.a);
+    for(let i=0;i<2;i++){
+      blurMat.uniforms.tex.value=post.a.texture;blurMat.uniforms.dir.value.set(1/blurSize.x,0);pass(blurMat,post.b);
+      blurMat.uniforms.tex.value=post.b.texture;blurMat.uniforms.dir.value.set(0,1/blurSize.y);pass(blurMat,post.a);
+    }
+    compMat.uniforms.tScene.value=post.rt.texture;
+    compMat.uniforms.tBloom.value=post.a.texture;
+    compMat.uniforms.strength.value=isNightDistrict?.9:.3;
+    pass(compMat,null);
+  }
   const versions=[];
   let shownDistrict=-1;
   let isNightDistrict=true;
@@ -1287,7 +1368,7 @@ function buildRailScene(){
     renderer.toneMappingExposure=day?1.16:1.32;
     ambient.color.setHex(day?0xd2edff:0xbdd5ff);
     ambient.groundColor.setHex(day?0x75a35b:0x5f2449);
-    ambient.intensity=day?1.94:2.15;
+    baseAmbient=day?1.94:2.15;ambient.intensity=baseAmbient;
     key.color.setHex(day?0xffecd0:0xffdcb3);
     key.intensity=day?2.62:2.65;
     fill.color.setHex(day?0xb4e9fa:0x9c73ff);
@@ -1296,27 +1377,13 @@ function buildRailScene(){
     configureWeather(district);
     if(!versions[index])versions[index]=[0,1,2].map(i=>street(i,index));
     for(let i=0;i<8;i++)segments.add(versions[index][i%3].clone());
+    segments.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});
+    applyRealism();
   }
   const beamMat=bendMaterial(new T.MeshBasicMaterial({color:0xfff3b8,transparent:true,opacity:.14,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
   const beamGeo=new T.ConeGeometry(.68,4.6,12,1,true);
   beamGeo.rotateX(Math.PI/2);
   const modelKit={T,ell,box,round,pipe,sign,batchGroup};
-  // Contorno de tinta (casco invertido) para el kart y el vehículo: estilo dibujo animado de consola
-  const outlineMat=new T.MeshBasicMaterial({color:0x160f2e,side:T.BackSide});
-  outlineMat.visible=hdQuality;
-  function addOutlines(root,grow=1.065){
-    const list=[];
-    root.traverse(o=>{
-      if(o.isMesh&&!o.isInstancedMesh&&!o.userData.noOutline&&o.material&&o.material.isMeshToonMaterial)list.push(o);
-    });
-    for(const m of list){
-      const o=new T.Mesh(m.geometry,outlineMat);
-      o.position.copy(m.position);o.quaternion.copy(m.quaternion);
-      o.scale.copy(m.scale).multiplyScalar(grow);
-      o.userData.noOutline=true;m.parent.add(o);
-    }
-    return list.length;
-  }
   // Capas de pantalla: viñeta y líneas de velocidad (solo en gráficos HD)
   const gfxHost=el.parentElement;
   let speedFx=null, speedFxValue=-1;
@@ -2139,7 +2206,7 @@ function buildRailScene(){
   function setQuality(hd){
     hdQuality=Boolean(hd);
     camWidth=0;
-    outlineMat.visible=hdQuality;
+    applyRealism();
     gfxHost?.classList.toggle('gfx-hd',hdQuality);
     skyDome.visible=hdQuality;
     weatherPoints.visible=hdQuality&&weatherMode!=='';
@@ -2149,7 +2216,7 @@ function buildRailScene(){
     if(!rect.width||!rect.height)return false;
     if(rect.width!==camWidth||rect.height!==camHeight){
       camWidth=rect.width;camHeight=rect.height;
-      const capDpr=hdQuality?(rect.width<600?1.45:1.7):1.0;
+      const capDpr=hdQuality?(rect.width<600?1.25:1.5):1.0;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,capDpr));
       renderer.setSize(camWidth,camHeight,false);
       camera.aspect=rect.width/rect.height;
@@ -2172,7 +2239,7 @@ function buildRailScene(){
     const id=vehicle<0?0:vehicle, match=id+':'+pilot;
     if(match!==modelKey){
       if(model){scene.remove(model.g,model.shadow);}
-      model=car(id,pilot);addOutlines(model.g);scene.add(model.g);modelKey=match;
+      model=car(id,pilot);prepareCaster(model.g);scene.add(model.g);modelKey=match;
     }
     const dt=Math.max(0,Math.min(.045,time-lastFrame));
     lastFrame=time;
@@ -2305,7 +2372,14 @@ function buildRailScene(){
     paintShots(pilot,menu?[]:gameState.shots,cruise,time);
     skyDome.position.set(camera.position.x,0,camera.position.z);
     updateWeather(dt,px,time);
-    renderer.render(scene,camera);
+    if(!poolShadowed){poolShadowed=true;for(const p of pool)prepareCaster(p.wrapper);}
+    model.shadow.visible=!hdQuality;
+    if(hdQuality){
+      key.target.position.set(px,0,-4);
+      key.position.set(px-7,15,5);
+      key.target.updateMatrixWorld();
+    }
+    if(hdQuality&&postEnabled)renderWithPost(scene,camera);else{renderer.setRenderTarget(null);renderer.render(scene,camera);}
   }
 
   const gallery=new T.Scene(), galleryCamera=new T.PerspectiveCamera(33,1,.05,48);
@@ -2348,6 +2422,8 @@ function buildRailScene(){
     galleryCamera.position.set(exhibitCenter.x+Math.sin(radians)*radius,
       exhibitCenter.y+(face?.045:.29)*radius,exhibitCenter.z-Math.cos(radians)*radius);
     galleryCamera.lookAt(exhibitCenter);
+    gallery.environment=hdQuality?envTex:null;
+    renderer.setRenderTarget(null);
     renderer.render(gallery,galleryCamera);
     inspectionFrame=frame;
   }
